@@ -37,6 +37,12 @@ usuario. Ningún nombre ni logotipo dentro de la ventana: la identidad de cada s
 La capa 1.x de Qt Widgets (`widgets/`, `diseno`, `theming`, `marco`, `ui_loader`, `icons`) se retiró en **4.0.0**
 (`CHANGELOG.md`: quién la usaba y cómo migrar); para un programa viejo que la necesite, `gui-comun` `v3.2.0`.
 
+![La galería: la ventana base de la familia de studios](docs/figuras/galeria-3-escritorio-oscuro.png)
+
+![Los estados de una operación larga](docs/figuras/galeria-3-operaciones-claro.png)
+
+![Los errores presentables](docs/figuras/galeria-3-errores-claro.png)
+
 ## Uso
 
 ```bash
