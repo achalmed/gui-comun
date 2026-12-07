@@ -43,6 +43,8 @@ La capa 1.x de Qt Widgets (`widgets/`, `diseno`, `theming`, `marco`, `ui_loader`
 
 ![Los errores presentables](docs/figuras/galeria-3-errores-claro.png)
 
+Todas las capturas del proyecto, en [docs/capturas.md](docs/capturas.md).
+
 ## Uso
 
 ```bash
