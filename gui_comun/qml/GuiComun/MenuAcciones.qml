@@ -7,6 +7,9 @@
 // MenuItem de org.kde.desktop (KF 6.24, Qt 6.10) no suma el ancho del atajo al suyo —ni siquiera en un menú estático—
 // y el atajo se dibujaba encima del texto; además escribe «Control+Mayúsculas+N». Aquí el ancho se mide con
 // TextMetrics y el atajo sale corto y en español («Ctrl+Mayús+N»), igual que en la paleta.
+//
+// Los submenús son perezosos (4.5): sus elementos se crean la primera vez que se abren. Un studio con 300 órdenes tardaba
+// el doble en arrancar por menús que casi nunca se abren. Hasta entonces, sus atajos viven en una QQC2.Action suelta cada uno.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -21,6 +24,9 @@ QQC2.Menu {
     property bool conAtajos: true
 
     title: titulo
+    property bool perezoso: false            // 4.5: lo fija el menú que lo contiene
+    property bool construido: false
+    property var _sueltos: []                // las Action de los atajos mientras no está construido
 
     Component {
         id: cAccion
@@ -85,6 +91,23 @@ QQC2.Menu {
         }
     }
     Component { id: cSeparador; QQC2.MenuSeparator {} }
+    Component {
+        id: cAtajo
+        QQC2.Action {
+            property QtObject accion
+            shortcut: accion ? accion.atajo : ""
+            enabled: accion ? accion.habilitada && accion.visible : false
+            onTriggered: accion.disparar()
+        }
+    }
+    function _soltarAtajos() { for (const s of _sueltos) s.destroy(); _sueltos = [] }
+    function _atajosDe(lista, salida) {
+        for (const e of lista) {
+            if (e.tipo === "menu") _atajosDe(e.elementos, salida)
+            else if (e.tipo === "accion") { const a = acciones.accion(e.nombre); if (a && a.atajo) salida.push(cAtajo.createObject(menu, { accion: a })) }
+        }
+        return salida
+    }
 
     function limpiar() {
         for (let i = menu.count - 1; i >= 0; i--) {
@@ -96,14 +119,22 @@ QQC2.Menu {
 
     function construir() {
         limpiar()
+        _soltarAtajos()
+        construido = false
         if (!acciones) return
+        if (perezoso && !visible) { if (conAtajos) _sueltos = _atajosDe(elementos, []); return }
+        _llenar()
+    }
+    function _llenar() {
+        _soltarAtajos()
+        construido = true
         for (const e of elementos) {
             if (e.tipo === "separador") {
                 menu.addItem(cSeparador.createObject(menu.contentItem))
             } else if (e.tipo === "menu") {
                 const c = Qt.createComponent(Qt.resolvedUrl("MenuAcciones.qml"))
                 if (c.status === Component.Ready)
-                    menu.addMenu(c.createObject(menu, { acciones: menu.acciones, titulo: e.titulo, elementos: e.elementos, conAtajos: menu.conAtajos }))
+                    menu.addMenu(c.createObject(menu, { acciones: menu.acciones, titulo: e.titulo, elementos: e.elementos, conAtajos: menu.conAtajos, perezoso: true }))
                 else console.warn("MenuAcciones:", c.errorString())
             } else {
                 const a = acciones.accion(e.nombre)
@@ -130,7 +161,7 @@ QQC2.Menu {
         if (necesario > 0)
             menu.width = Math.max(Kirigami.Units.gridUnit * 8, necesario + menu.leftPadding + menu.rightPadding)
     }
-    onAboutToShow: ajustarAncho()
+    onAboutToShow: { if (!construido && acciones) _llenar(); ajustarAncho() }
 
     Component.onCompleted: construir()
     onElementosChanged: reconstruir()

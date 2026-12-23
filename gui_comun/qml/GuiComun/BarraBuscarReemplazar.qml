@@ -62,7 +62,8 @@ QQC2.ToolBar {
         if (!editor || !controlador) return
         const r = barra.controlador.reemplazar(editor.area.text, campo.text, reemplazo.text, regex.checked, mayusculas.checked, palabra.checked, -1)
         if (r.error) { error = r.error; return }
-        aplicar(r.cambios)
+        // 4.5: todos en un solo paso de deshacer (antes, uno por reemplazo)
+        editor.operar("reemplazar", JSON.stringify({ patron: campo.text, reemplazo: reemplazo.text, regex: regex.checked, mayusculas: mayusculas.checked, palabra: palabra.checked }))
         barra.reemplazados(r.cambios.length)
         buscar()
     }

@@ -15,13 +15,15 @@ Las posiciones que devuelve la búsqueda son de UTF-16 (las de QML), no de Pytho
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from pathlib import Path
 from typing import Callable
 
+from gui_comun import edicion, estadistica
 from gui_comun.modelos import ModeloLista
-from gui_comun.qt import QFileSystemWatcher, QObject, Property, QTimer, Signal, Slot
+from gui_comun.qt import QFileSystemWatcher, QObject, Property, QTextCursor, QTimer, Signal, Slot
 
 ROLES = ("ruta", "nombre", "carpeta", "modificado", "definicion", "solo_lectura")
 _ASTRAL = re.compile("[\U00010000-\U0010FFFF]")
@@ -103,6 +105,28 @@ def reemplazos(texto: str, patron: str, reemplazo: str, regex: bool = False, may
     return [[planos[2 * i], planos[2 * i + 1], nuevos[i][2]] for i in range(len(nuevos))][::-1]
 
 
+def reemplazar_todo(texto: str, i: int, f: int, arg: str):
+    """Operación de `edicion`: todos los reemplazos de una vez (un solo paso de deshacer). `arg`, un JSON {patron,
+    reemplazo, regex, mayusculas, palabra}; una expresión regular no válida es un `re.error`."""
+    o = json.loads(arg)
+    if not o.get("patron"):
+        return None
+    r = compilar_patron(o["patron"], bool(o.get("regex")), bool(o.get("mayusculas")), bool(o.get("palabra")))
+    nuevo_de = (lambda m: m.expand(o.get("reemplazo", ""))) if o.get("regex") else (lambda m: o.get("reemplazo", ""))
+    salida, visto, corrido = [], 0, 0
+    for m in r.finditer(texto):
+        if m.end() == m.start():
+            continue
+        x = nuevo_de(m)
+        salida += [texto[visto:m.start()], x]
+        visto = m.end()
+        if m.end() <= i:
+            corrido += len(x) - (m.end() - m.start())
+    if not salida:
+        return None
+    p = i + corrido
+    return "".join(salida) + texto[visto:], p, p
+
 
 ESPERA_DISCO_MS = 400            # un cambio de fuera se mira cuando el archivo lleva este tiempo sin cambiar
 VUELTAS_DISCO = 10               # como mucho, unas 4 s esperando a que un archivo vacío de pronto se llene
@@ -118,6 +142,8 @@ class ControladorEditor(QObject):
     cambioExterno = Signal(str)              # ruta: el archivo cambió en disco desde que se abrió o se guardó
     guardadoArchivo = Signal(str)
     aviso = Signal(str, str)
+    marcadoresCambiados = Signal()           # 4.5
+    recorridoCambiado = Signal()             # 4.5: hay a dónde volver (atrás, adelante)
 
     def __init__(self, consola=None, definiciones: dict[str, str] | None = None,
                  definicion: Callable[[str], str] | None = None, parent=None):
@@ -130,6 +156,13 @@ class ControladorEditor(QObject):
         self._crlf: dict[str, bool] = {}
         self._actual = ""
         self._vigia: QFileSystemWatcher | None = None
+        # 4.5: las operaciones de edición (las comunes y las que registre el studio, para todos o para un lenguaje)
+        self._operaciones: dict[tuple[str, str], Callable] = {("", n): fn for n, fn in edicion.OPERACIONES.items()}
+        self._operaciones[("", "reemplazar")] = reemplazar_todo
+        self._prosa: Callable[[str, str], str] | None = None
+        self._marcadores: dict[str, set[int]] = {}
+        self._recorrido: list[tuple[str, int]] = []
+        self._paso = -1
         # 4.1 (2026-11-08): un cambio de fuera se avisa cuando el archivo deja de cambiar, nunca a mitad de una escritura
         # (quien escribe trunca y luego escribe: leerlo en ese instante daba un archivo vacío, y la ventana lo recargaba)
         self._en_espera: dict[str, tuple[tuple, int]] = {}
@@ -363,3 +396,148 @@ class ControladorEditor(QObject):
             return {"error": "", "cambios": reemplazos(texto, patron, reemplazo, regex, mayusculas, palabra, desde)}
         except (re.error, IndexError) as e:
             return {"error": f"No se pudo reemplazar: {e}", "cambios": []}
+
+    # ------------------------------------------------------------- operaciones de edición (4.5)
+    def registrarOperaciones(self, operaciones: dict[str, Callable], definicion: str = "") -> None:
+        """Añade operaciones `f(texto, inicio, fin, arg)` (gui_comun.edicion); con `definicion` («LaTeX», «Markdown»…)
+        solo valen en archivos de ese lenguaje y mandan sobre la común del mismo nombre (así Intro cierra un entorno en
+        LaTeX y continúa una lista en Markdown)."""
+        for nombre, fn in operaciones.items():
+            self._operaciones[(definicion, nombre)] = fn
+
+    @Slot(str, str, result=bool)
+    def sabe(self, definicion: str, operacion: str) -> bool:
+        return (definicion, operacion) in self._operaciones or ("", operacion) in self._operaciones
+
+    @Slot(str, str, str, int, int, str, result="QVariantMap")
+    def operar(self, definicion: str, operacion: str, texto: str, inicio: int, fin: int, arg: str) -> dict:
+        """El cambio que hace la operación sobre `texto`: {hecho, cambia, desde, hasta, nuevo, inicio, fin}; {hecho: false}
+        si no hay nada que hacer. No toca nada: lo aplica `EditorTexto.operar`."""
+        fn = self._operaciones.get((definicion, operacion)) or self._operaciones.get(("", operacion))
+        if fn is None:
+            return {"hecho": False}
+        try:
+            r = edicion.aplicar(fn, texto, inicio, fin, arg)
+        except (re.error, ValueError) as e:
+            self.aviso.emit(f"No se pudo hacer: {e}", "aviso")
+            return {"hecho": False}
+        return {"hecho": False} if r is None else {"hecho": True, **r}
+
+    @Slot(QObject, int, int, str)
+    def aplicarCambio(self, documento, desde: int, hasta: int, nuevo: str) -> None:
+        """Sustituye [desde, hasta) en el documento del `TextArea` (`area.textDocument`) en un solo paso de deshacer:
+        `remove` e `insert` de QML son dos."""
+        cursor = QTextCursor(documento.textDocument())
+        cursor.setPosition(desde)
+        cursor.setPosition(hasta, QTextCursor.MoveMode.KeepAnchor)
+        cursor.insertText(nuevo)
+
+    @Slot(str, int, result="QVariantList")
+    def parejaDe(self, texto: str, posicion: int) -> list:
+        """[posición del delimitador que toca el cursor, la de su pareja o −1] en UTF-16; vacía si no toca ninguno."""
+        p = edicion.pareja_de(texto, edicion._de_u16(texto, posicion))
+        return [] if p is None else [edicion._u16(texto[:x]) if x >= 0 else -1 for x in p]
+
+    @Slot(result=str)
+    def portapapeles(self) -> str:
+        """El texto del portapapeles (para pegarlo transformado)."""
+        from gui_comun.qt import QGuiApplication
+        return QGuiApplication.clipboard().text()
+
+    # ------------------------------------------------------------- marcadores (4.5)
+    @Slot(str, int)
+    def alternarMarcador(self, ruta: str, linea: int) -> None:
+        """Pone o quita el marcador de la línea. Viven mientras la ventana está abierta, también si el archivo se cierra."""
+        self._marcadores.setdefault(ruta, set()).symmetric_difference_update({linea})
+        self.marcadoresCambiados.emit()
+
+    @Slot(str, result="QVariantList")
+    def marcadoresDe(self, ruta: str) -> list:
+        return sorted(self._marcadores.get(ruta, ()))
+
+    @Slot(str, int, int)
+    def moverMarcadores(self, ruta: str, linea: int, delta: int) -> None:
+        """El texto ganó (o perdió) `delta` líneas y el cursor quedó en `linea`: los marcadores de debajo se corren."""
+        viejos = self._marcadores.get(ruta)
+        if not viejos or not delta:
+            return
+        if delta > 0:
+            nuevos = {n + delta if n > linea - delta else n for n in viejos}
+        else:
+            nuevos = {max(linea, n + delta) if n > linea else n for n in viejos}
+        if nuevos != viejos:
+            self._marcadores[ruta] = nuevos
+            self.marcadoresCambiados.emit()
+
+    @Slot(str, int, int, result="QVariantMap")
+    def marcadorVecino(self, ruta: str, linea: int, paso: int) -> dict:
+        """El marcador siguiente (1) o anterior (−1), pasando de un archivo a otro y dando la vuelta: {ruta, linea} o {}."""
+        orden = [f["ruta"] for f in self._abiertos.todas()] + sorted(r for r in self._marcadores if self._indice(r) < 0)
+        todos = [(r, n) for r in orden for n in sorted(self._marcadores.get(r, ()))]
+        if not todos:
+            return {}
+        k = orden.index(ruta) if ruta in orden else -1
+        clave = lambda m: (orden.index(m[0]), m[1])
+        if paso > 0:
+            r, n = next((m for m in todos if clave(m) > (k, linea)), todos[0])
+        else:
+            r, n = next((m for m in reversed(todos) if clave(m) < (k, linea)), todos[-1])
+        return {"ruta": r, "linea": n}
+
+    @Slot()
+    def quitarMarcadores(self) -> None:
+        self._marcadores.clear()
+        self.marcadoresCambiados.emit()
+
+    @Property("QVariantList", notify=marcadoresCambiados)
+    def marcadores(self) -> list:
+        """Todos: [{ruta, nombre, linea}]."""
+        return [{"ruta": r, "nombre": Path(r).name, "linea": n} for r in sorted(self._marcadores) for n in sorted(self._marcadores[r])]
+
+    # ------------------------------------------------------------- atrás y adelante (4.5)
+    @Slot(str, int)
+    def anotarLugar(self, ruta: str, linea: int) -> None:
+        """Un sitio al que se podrá volver; los que estaban «adelante» se olvidan. Dos seguidos a menos de 5 líneas son uno."""
+        if self._paso >= 0:
+            r, n = self._recorrido[self._paso]
+            if r == ruta and abs(n - linea) < 5:
+                self._recorrido[self._paso] = (ruta, linea)
+                return
+        del self._recorrido[self._paso + 1:]
+        self._recorrido = (self._recorrido + [(ruta, linea)])[-100:]
+        self._paso = len(self._recorrido) - 1
+        self.recorridoCambiado.emit()
+
+    @Slot(int, result="QVariantMap")
+    def recorrer(self, paso: int) -> dict:
+        """El lugar anterior (−1) o el siguiente (1): {ruta, linea}, o {} si no hay; salta los archivos que ya no existen."""
+        k = self._paso + paso
+        while 0 <= k < len(self._recorrido):
+            r, n = self._recorrido[k]
+            if os.path.isfile(r):
+                self._paso = k
+                self.recorridoCambiado.emit()
+                return {"ruta": r, "linea": n}
+            k += paso
+        return {}
+
+    hayAtras = Property(bool, lambda self: self._paso > 0, notify=recorridoCambiado)
+    hayAdelante = Property(bool, lambda self: self._paso < len(self._recorrido) - 1, notify=recorridoCambiado)
+
+    # ------------------------------------------------------------- analizar el texto (4.5)
+    def fijarProsa(self, prosa: Callable[[str, str], str]) -> None:
+        """`prosa(definicion, texto)` → el texto sin marcado y del mismo largo (lo quitado, espacios)."""
+        self._prosa = prosa
+
+    @Slot(str, str, result="QVariantMap")
+    def analizar(self, definicion: str, texto: str) -> dict:
+        limpio = self._prosa(definicion, texto) if self._prosa else texto
+        r = estadistica.analizar(limpio)
+        reps = estadistica.repeticiones(limpio)[:300]
+        pos = _utf16(texto, [x for m in reps for x in (m["inicio"], m["fin"])])
+        r["repeticiones"] = [{**m, "inicio": pos[2 * k], "fin": pos[2 * k + 1]} for k, m in enumerate(reps)]
+        return r
+
+    @Slot(str, str, result=int)
+    def contarPalabras(self, definicion: str, texto: str) -> int:
+        return len(estadistica._PALABRA.findall(self._prosa(definicion, texto) if self._prosa else texto))

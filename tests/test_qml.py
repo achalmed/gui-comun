@@ -45,6 +45,11 @@ PROPIEDADES = {
     "GuardarComo": 'nombreSugerido: "informe.pdf"; sufijo: "pdf"; carpetaInicial: "/tmp"',
     "VistaComparacion": 'diferencia: studio.diferencia; accionesTrozo: [{clave: "preparar", texto: "Preparar trozo", icono: "list-add"}, {clave: "descartar", texto: "Descartar", icono: "edit-undo", noEnNuevo: true}]; seleccionable: true; filasElegidas: [2]',
     "EditorTexto": 'controlador: studio.editor; ruta: studio.rutaMuestra; definicion: "LaTeX"; width: 600; height: 400; Component.onCompleted: { cargar(); comentar(); irALinea(2, 1) }',
+    "PanelSimbolos": 'controlador: studio.simbolos; width: 300; height: 400; Component.onCompleted: { categoria = "Delimitadores"; controlador.alternarFavorito("\\\\alpha"); categoria = "Favoritos" }',
+    "PanelBusqueda": 'controlador: studio.busqueda; width: 700; height: 300; Component.onCompleted: abrir("Hola")',
+    "DialogoTexto": 'Component.onCompleted: pedir({titulo: "Cambiar", etiqueta: "Nombre", valor: "a", sugerencias: ["b"]}, function (t) {})',
+    "DialogoAnalisis": 'Component.onCompleted: { mostrar(studio.editor.analizar("", "uno uno dos. tres cuatro casa roja casa roja casa roja"), "prueba"); vista = "largas"; vista = "frases" }',
+    "DialogoFragmentos": 'controlador: studio.fragmentos; Component.onCompleted: { abrir(); elegir(-1); guardar() }',
     "BarraBuscarReemplazar": 'visible: true; conReemplazo: true',
     "VistaPdf": 'visor: studio.visor; width: 600; height: 400; mensajeVacio: "Sin PDF"',
     "ListaErrores": 'modelo: studio.problemas; actual: 0; cabecera: [Text { text: "filtros" }]',
@@ -86,6 +91,12 @@ open(muestra, "w").write("\\documentclass{article}\n\\begin{document}\nHola\n\\e
 editor = ControladorEditor(consola)
 visor = VisorPdf(cache=os.path.join(os.environ["PRUEBA_TMP"], "cache-visor"))
 problemas = ModeloLista(("nivel", "titulo", "mensaje", "causa", "accion", "detalle", "ubicacion", "linea"), [{"nivel": "error", "titulo": "Orden desconocida", "mensaje": "Undefined control sequence.", "causa": "Una errata", "accion": "Corríjala", "detalle": "l.4 \\holaa", "ubicacion": "a.tex", "linea": 4}, {"nivel": "aviso", "titulo": "", "mensaje": "Reference undefined", "causa": "", "accion": "", "detalle": "", "ubicacion": "", "linea": 0}])
+from gui_comun.simbolos import Simbolos
+from gui_comun.busqueda import BusquedaArchivos
+from gui_comun.fragmentos import Fragmentos
+simbolos, busqueda = Simbolos(), BusquedaArchivos(lambda: [(muestra, "muestra.tex")])
+fragmentos = Fragmentos([{"nombre": "Uno", "disparador": "uno", "texto": "x%|"}])
+for n, o in (("simbolos", simbolos), ("busqueda", busqueda), ("fragmentos", fragmentos)): app.exponer(n, o)
 diferencia = _dif.comparar("uno\ndos\ntres\n", "uno\nDOS\ntres\ncuatro\n", ruta="a.txt", izquierda="Instalado", derecha="Generado")
 diferencia["notas"] = ["Un secreto oculto"]
 app.exponer("rutaMuestra", muestra)

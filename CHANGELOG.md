@@ -10,6 +10,25 @@ La versión vive en `gui_comun/__init__.py` y en `pyproject.toml`. Las secciones
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-23
+
+### Added
+- **Las órdenes de edición de la familia** (pedido del autor: llevar a LaTeX Studio y a Quarto Studio lo que TeXstudio
+  ofrece). Todo lo nuevo del editor va apagado por omisión: quien no lo pide (Datafw, Git) no cambia.
+  - `edicion`: operaciones puras `(texto, inicio, fin, argumento) → (texto, inicio, fin) | None` (líneas, selección,
+    parejas, mayúsculas, plantillas); `editor.registrarOperaciones(ops, definicion="")` añade las de un lenguaje.
+  - `acciones_edicion`: `registrar_edicion` (el menú Editar común con sus atajos) y `ordenes` (filas de menú).
+  - `fragmentos` (propios, con disparador), `simbolos` (panel con búsqueda por nombre), `busqueda` (en todos los
+    archivos del proyecto, también en lo que aún no se guardó), `comprobacion` (avisos mientras se escribe),
+    `estadistica` (análisis del texto).
+  - QML: `OrdenesEditor`, `PanelSimbolos`, `PanelBusqueda`, `DialogoTexto`, `DialogoAnalisis`, `DialogoFragmentos`.
+  - `EditorTexto`: autocierre, autosangría, línea y pareja resaltadas, marcadores, avisos en el margen, tamaño de letra
+    con Ctrl+rueda.
+
+### Changed
+- `MenuAcciones` construye cada submenú al abrirlo; mientras, sus atajos los atienden `Action` sueltas. Con unas 240
+  acciones nuevas, construirlos todos al arrancar duplicaba la carga de LaTeX Studio.
+
 ## [4.4.1] - 2026-11-22
 
 ### Changed

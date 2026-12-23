@@ -1,7 +1,7 @@
 ---
 tipo: estado
 estado: activo
-actualizado: 2026-11-22
+actualizado: 2026-12-23
 ---
 # estado.md — gui-comun
 
@@ -9,6 +9,7 @@ actualizado: 2026-11-22
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-12-23 | **4.5.0, las órdenes de edición de la familia** (rama `wip/2026-12-23-herramientas-de-escritura`, sin fusionar): operaciones puras, fragmentos, símbolos, búsqueda en el proyecto, comprobación mientras se escribe y submenús que se construyen al abrirse; lo nuevo, apagado por omisión | `CHANGELOG.md` [4.5.0] |
 | 2026-11-22 | **4.4.1 publicada**: el nombre «Lliphi Dark» de abajo, fusionado en `main` (avance rápido) con la etiqueta `v4.4.1` y empujado | `CHANGELOG.md` [4.4.1] |
 | 2026-11-22 | El submenú de esquemas llama «Lliphi Dark» a la variante de Kvantum (pedido del autor con una captura: «simplemente debe decir Lliphi Dark») | `CHANGELOG.md` [Unreleased] |
 | 2026-11-22 | **4.4.0 publicada**: el esquema de color como Kate, la variante «como Dolphin» y el menú global, fusionados en `main` (avance rápido) con la etiqueta `v4.4.0` | `CHANGELOG.md` [4.4.0] |

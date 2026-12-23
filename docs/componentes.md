@@ -289,6 +289,21 @@ columna)` (SyncTeX en LaTeX), `guardado()`. `BarraBuscarReemplazar { editor }` b
 regulares de Python (`controlador.buscar`, `controlador.reemplazar`, posiciones UTF-16): `abrir(reemplazar)`,
 `cerrar()`, `siguiente()`, `anterior()`; señal `reemplazados(n)`. Cada reemplazo se deshace con Ctrl+Z.
 
+Desde 4.5, apagado por omisión: `autocierre` y `cierresExtra`, `autosangria`, `resaltarLinea`, `resaltarPareja`,
+`conMarcadores`, `avisos` (`{linea: "error" | "aviso"}`, lo que da `Comprobacion.lineas`) y la señal `zoomPedido(paso)`.
+
+### OrdenesEditor · PanelBusqueda · PanelSimbolos · DialogoTexto · DialogoAnalisis · DialogoFragmentos (4.5)
+
+`OrdenesEditor { espacio; controlador; fragmentos }` atiende en QML las peticiones de `acciones_edicion`:
+`atender(nombre, datos) → bool` va al principio del `onPedir` del studio (true: ya está hecho); `operar(op, argumento)`
+aplica una operación al editor actual y `operarEn(rutas, op, argumento, hecho)`, a varios archivos: los abre y los deja
+**sin guardar**. `espacio` es el `Item` con `editorActual`, `abrir(ruta, linea)` y `editorDe(ruta)`. Señales:
+`buscarProyecto(texto)`, `zoom(paso)`, `aviso(texto, tipo)`.
+
+`PanelBusqueda { controlador; abiertos }` (de `busqueda.BusquedaArchivos`; `abiertos` da los textos sin guardar) y
+`PanelSimbolos { controlador }` (de `simbolos.Simbolos`; señal `elegido(orden)`) son paneles. `DialogoTexto.pedir({titulo,
+etiqueta, valor, aceptar, explicacion}, funcion)` pide una línea de texto.
+
 ### PestanasArchivos · DialogoCambiosSinGuardar (4.2)
 
 `PestanasArchivos { controlador }` son las pestañas de los archivos abiertos de un `ControladorEditor` (las de LaTeX
@@ -408,6 +423,8 @@ Un menú del registro de acciones en el menú global de Plasma (`Qt.labs.platfor
 lo usa `VentanaBase` cuando hay menú global. Se llena solo después de unirlo a su barra o menú (`unido`).
 
 ### MenuAcciones · BotonAccion
+4.5: los submenús se construyen al abrirse; sus atajos funcionan desde el arranque.
+
 4.2: `BotonAccion` marcable se ve con un tinte del acento y su borde (con su propio icono y texto); `plano: false`, con borde fuera de una barra.
 
 `MenuAcciones { acciones; elementos; titulo; conAtajos }`: un `Menu` construido desde `[{tipo: "accion", nombre} |
@@ -438,6 +455,9 @@ lo usa `VentanaBase` cuando hay menú global. Se llena solo después de unirlo a
 | `galeria.vivo` (4.1) | la prueba del cambio de esquema en vivo, aislada: `correr_en_bus_propio(orden, env, carpeta)` (bajo `dbus-run-session`, entorno marcado con `MARCA`; al acabar detiene los servicios huérfanos del bus, como `xdg-desktop-portal-kde` y `ksecretd`, por PID y solo los de esa marca); `huerfanos(carpeta)`, `detener_huerfanos(carpeta, simular=)`; dentro del hijo, `en_bus_propio()` y `aplicar_esquema_en_vivo(colors)` (kdeglobals temporal, Kvantum a juego y `notifyChange` solo en el bus propio; falso en el de la sesión o sobre `config_real()`, la de la cuenta del usuario aunque `$HOME` sea una casa falsa) |
 | `diferencias` (3.1) | `analizar(texto_diff)` y `comparar(antes, despues, ruta=, izquierda=, derecha=)` → `{cabecera, trozos, filas, anadidas, quitadas, binario, vacia, recortado}` para `VistaComparacion`; `parche_de_trozo(d, i)` y `parche_de_lineas(d, filas, inverso=False)` para `git apply --cached [--recount] [-R]` |
 | `editor.ControladorEditor(consola=None, definiciones=, definicion=)` (3.1) | el de `EditorTexto`: `abiertos` (modelo: ruta, nombre, carpeta, modificado, definicion, solo_lectura), `abrir`, `cerrar`, `cerrarTodos`, `fijarActual`, `actual`, `indiceActual`, `leer`, `guardar(ruta, texto, forzar)`, `guardarComo`, `aceptarDisco`, `cambioEnDisco`, `marcarModificado`, `hayModificados`, `modificados`, `buscar`, `reemplazar`, `definicionDe`, `soltar()` (al cerrar); señales `cambioExterno(ruta)`, `guardadoArchivo`, `aviso`. Sueltas: `definicion_de(ruta, mapa)`, `buscar`, `reemplazos`, `DEFINICIONES`, `COMENTARIOS` |
+| `edicion` · `acciones_edicion` (4.5) | operaciones puras `(texto, inicio, fin, argumento) → (texto, inicio, fin) \| None` · `registrar_edicion(acciones, emitir, atajos=, proyecto=)` → `MenuEdicion(elementos, nombres)` con `.habilitar(acciones, si)`; `ordenes(acciones, emitir, filas, grupo)`; `nombres_de(elementos)`. En `ControladorEditor`: `registrarOperaciones(ops, definicion="")` y `fijarProsa(funcion)` |
+| `busqueda.BusquedaArchivos(archivos)` · `comprobacion.Comprobacion(comprobar, consola)` (4.5) | `buscar(texto, …, abiertos)`, `rutas` · `revisar(ruta, texto)`, `modelo`, `lineas`, `total`, `errores`, `vecina(linea, paso)`, `lineaDe(indice)` |
+| `simbolos.Simbolos()` · `fragmentos.Fragmentos(de_fabrica)` · `estadistica` (4.5) | los símbolos de `PanelSimbolos` · los fragmentos de fábrica y los propios (`lista`, `expandir`) · las cuentas de `DialogoAnalisis` |
 | `visor_pdf.VisorPdf(cache, variable_motor=)` (3.1) | el de `VistaPdf`: `abrir(pdf)`, `recargar()`, `cerrar()`, `paginas` (modelo), `motor` (`qtpdf` · `pdftoppm`), `pdf`, `pdfUrl`, `revision`, `total`, `anchoMaximo`, `zoom`, `ajustarAncho`, `escala`, `acercar`, `alejar`, `ajustarA(ancho)`, `pedir`, `pedirMiniatura`, `marcarRecuadro(pagina, x, y, ancho, alto)`, 3.2: `abrirEnlace(url)` (solo http, https, mailto), `apagar()`; señales `irAPagina`, `marcar`, `aviso`. Sueltas: `paginas(pdf)`, `renderizar(pdf, pagina, ppp, cache)`, `podar(cache, limite, conservar)`, `hay_qtpdf()` |
 | `miniaturas.ProveedorMiniaturas(carpeta, anchos=, tope_mb=, claves_son_rutas=)` (3.1) | un `QQuickImageProvider` asíncrono para `image://<nombre>/<clave>[/<tamaño>]` (con `claves_son_rutas`, `image://<nombre>/<ruta>[@<tamaño>]`): lee el origen en solo lectura escalado al leer y cachea en JPEG con poda por tope; `.fijar_rutas({clave: ruta})`; sueltas `miniatura(origen, carpeta, clave, ancho)` y `podar(carpeta, tope)` (de las portadas de Biblioteca) |
 | `pasos` (3.1) | `Plan(tipo, titulo, carpeta, descripcion, afectados, conflictos, interno)` con `bloqueado` y `como_dict()`; `cuentas(plan, resultado, verificado)`, `verificacion(filas)`, `informe(plan, resultado, verificado, herramienta=, pasos=)` (Markdown; 4.1: `pasos`, los nombres del studio, titulan las secciones; sin ellos, `TITULOS_INFORME`), `nombre_informe(plan)`; para `LineaPasos`: `linea([(clave, titulo, explicacion)])`, `fijar(pasos, clave, estado, detalle)`, `ESTADOS`, `NIVEL` |

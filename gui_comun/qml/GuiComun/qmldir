@@ -46,3 +46,9 @@ FondoSeleccion 4.2 FondoSeleccion.qml
 FondoVentana 4.3 FondoVentana.qml
 singleton EstiloSeleccion 4.4 EstiloSeleccion.qml
 MenuGlobalAcciones 4.4 MenuGlobalAcciones.qml
+PanelSimbolos 4.5 PanelSimbolos.qml
+PanelBusqueda 4.5 PanelBusqueda.qml
+DialogoTexto 4.5 DialogoTexto.qml
+DialogoAnalisis 4.5 DialogoAnalisis.qml
+DialogoFragmentos 4.5 DialogoFragmentos.qml
+OrdenesEditor 4.5 OrdenesEditor.qml

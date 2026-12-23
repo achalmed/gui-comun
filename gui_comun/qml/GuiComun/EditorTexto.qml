@@ -5,6 +5,10 @@
 // escribe en disco: `guardar()` lo pide el studio con su acción (Ctrl+S) a `controlador` (gui_comun.editor). Viene de
 // LaTeX Studio y Quarto Studio (que lo copió); «modificado» compara con el texto leído (el resaltado vuelve a emitir
 // textChanged al engancharse: suponerlo marcaba el archivo como modificado nada más abrirlo). Sin colores propios.
+// 4.5: `operar(nombre, arg)` corre una operación de `gui_comun.edicion` (líneas, pares, plantillas y las que registre el
+// studio) en un solo paso de deshacer. Apagado por omisión, lo enciende cada studio: `autocierre` (paréntesis y llaves),
+// `autosangria` (Intro, Tab y Mayús+Tab), `resaltarLinea`, `resaltarPareja`; en el margen, los marcadores (clic en el
+// número) y los `avisos` de una comprobación.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -31,6 +35,17 @@ Item {
     property string original: ""                     // el texto como está en disco
     property var inicios: [0]                        // la posición de inicio de cada línea lógica
     property var lineasVisibles: []
+    property bool autocierre: false                  // 4.5: ( [ { y los de `cierresExtra` se cierran solos y encierran lo elegido
+    property string cierresExtra: ""                 // 4.5: delimitadores iguales a los dos lados («$» en LaTeX, «`» en Markdown)
+    property bool autosangria: false                 // 4.5: Intro conserva la sangría; Tab y Mayús+Tab sangran lo elegido
+    property bool resaltarLinea: false               // 4.5: la línea del cursor, con un tinte
+    property bool resaltarPareja: false              // 4.5: el delimitador del cursor y su pareja (sin pareja, en el color de error)
+    property bool conMarcadores: false               // 4.5: un clic en el número de línea pone o quita un marcador
+    property var avisos: ({})                        // 4.5: {"12": "error" · "aviso"}: el punto en el margen
+    property var pareja: []
+    property var marcadores: []
+    property var cambios: []                         // las líneas de los últimos cambios, para volver a ellas
+    property int _cambio: -1
     readonly property alias area: area
     readonly property int lineaActual: lineaDe(area.cursorPosition)
     readonly property int columnaActual: area.cursorPosition - (inicios[lineaActual - 1] || 0)
@@ -45,6 +60,7 @@ Item {
 
     signal ctrlClic(int linea, int columna)
     signal guardado()
+    signal zoomPedido(int paso)                      // 4.5: Ctrl+rueda
 
     Accessible.name: "Editor de " + raiz.ruta.split("/").pop()
 
@@ -55,7 +71,9 @@ Item {
         area.cursorPosition = 0
         cargado = true
         modificado = false
-        recalcular()
+        cambios = []; _cambio = -1
+        recalcular(true)
+        leerMarcadores()
     }
     function recargarDesdeDisco() {
         const pos = area.cursorPosition
@@ -73,13 +91,17 @@ Item {
     onModificadoChanged: if (cargado && controlador) controlador.marcarModificado(ruta, modificado)
 
     // ------------------------------------------------------------------ líneas
-    function recalcular() {
+    function recalcular(recienLeido) {
+        const antes = inicios.length
         const t = area.text
         const lista = [0]
         let i = t.indexOf("\n")
         while (i >= 0) { lista.push(i + 1); i = t.indexOf("\n", i + 1) }
         inicios = lista
+        if (recienLeido !== true && cargado && conMarcadores && controlador && lista.length !== antes)
+            controlador.moverMarcadores(ruta, lineaDe(area.cursorPosition), lista.length - antes)
         visibles()
+        buscarPareja()
     }
     function lineaDe(pos) {
         let lo = 0, hi = inicios.length - 1
@@ -105,6 +127,11 @@ Item {
     }
     function irALinea(linea, columna) {
         const n = Math.max(1, Math.min(linea, inicios.length))
+        if (controlador && cargado) { if (lineaActual > 1) controlador.anotarLugar(ruta, lineaActual); controlador.anotarLugar(ruta, n) }
+        irSinAnotar(n, columna)
+    }
+    function irSinAnotar(linea, columna) {           // 4.5: atrás y adelante no añaden lugares
+        const n = Math.max(1, Math.min(linea, inicios.length))
         area.cursorPosition = Math.min(area.length, (inicios[n - 1] || 0) + Math.max(0, columna || 0))
         area.forceActiveFocus()
         centrarCursor()
@@ -119,6 +146,67 @@ Item {
         area.select(inicio, fin)
         centrarCursor()
     }
+
+    // ------------------------------------------------------------------ operaciones de edición (4.5)
+    // Corre la operación sobre la selección; devuelve si hizo algo. Un solo paso de deshacer.
+    function operar(operacion, arg) {
+        if (!controlador) return false
+        const r = controlador.operar(definicion, operacion, area.text, area.selectionStart, area.selectionEnd, arg || "")
+        if (!r.hecho || (r.cambia && soloLectura)) return false
+        const deLinea = lineaActual
+        if (r.cambia) controlador.aplicarCambio(area.textDocument, r.desde, r.hasta, r.nuevo)
+        if (r.inicio === r.fin) { area.deselect(); area.cursorPosition = r.fin } else area.select(r.inicio, r.fin)
+        if (r.cambia) recalcular()
+        else if (Math.abs(lineaActual - deLinea) > 10) { controlador.anotarLugar(ruta, deLinea); controlador.anotarLugar(ruta, lineaActual) }
+        centrarCursor()
+        return true
+    }
+    function buscarPareja() {
+        pareja = resaltarPareja && controlador && area.selectionStart === area.selectionEnd ? controlador.parejaDe(area.text, area.cursorPosition) : []
+    }
+    function leerMarcadores() { marcadores = conMarcadores && controlador ? controlador.marcadoresDe(ruta) : [] }
+    function anotarCambio() {
+        const n = lineaDe(area.cursorPosition), u = cambios.length ? cambios[cambios.length - 1] : -10
+        if (Math.abs(n - u) > 2) cambios = cambios.concat([n]).slice(-50)
+        else { const l = cambios.slice(); l[l.length - 1] = n; cambios = l }
+        _cambio = cambios.length
+    }
+    function irACambio(paso) {                       // −1: el cambio anterior; 1: el siguiente
+        let k = _cambio + paso
+        if (paso < 0 && k >= 0 && cambios[k] === lineaActual && k > 0) k--
+        if (k < 0 || k >= cambios.length) return false
+        _cambio = k
+        irALinea(cambios[k], 0)
+        return true
+    }
+    // Intro, Tab, los pares: true si la tecla ya quedó atendida
+    function teclaDeEscritura(event) {
+        if (soloLectura || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) return false
+        const vacia = area.selectionStart === area.selectionEnd, p = area.cursorPosition
+        if (autosangria) {
+            if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) return operar("nueva_linea", "")
+            if (event.key === Qt.Key_Backtab) { operar("desangrar", ""); return true }
+            if (event.key === Qt.Key_Tab) {
+                if (!vacia) return operar("sangrar", "") || true
+                return operar("fragmento.expandir", "") || operar("plantilla", "  ")
+            }
+        }
+        if (autocierre && event.text.length === 1) {
+            const c = event.text, sigue = area.getText(p, p + 1)
+            if (vacia && sigue === c && (")]}".indexOf(c) >= 0 || (cierresExtra.indexOf(c) >= 0 && area.getText(p - 1, p) !== "\\"))) { area.cursorPosition = p + 1; return true }
+            if ("([{".indexOf(c) >= 0 || cierresExtra.indexOf(c) >= 0) return operar("abrir_par", c)
+            if (event.key === Qt.Key_Backspace && vacia && p > 0) {
+                const par = area.getText(p - 1, p + 1)
+                if (["()", "[]", "{}"].indexOf(par) >= 0 || (par.length === 2 && par[0] === par[1] && cierresExtra.indexOf(par[0]) >= 0)) {
+                    controlador.aplicarCambio(area.textDocument, p - 1, p + 1, "")
+                    return true
+                }
+            }
+        }
+        return false
+    }
+    Connections { target: raiz.controlador; ignoreUnknownSignals: true; function onMarcadoresCambiados() { raiz.leerMarcadores() } }
+    Timer { id: pausaPareja; interval: 80; onTriggered: raiz.buscarPareja() }
 
     // ------------------------------------------------------------------ comentar
     function comentar() {
@@ -173,6 +261,7 @@ Item {
         if (!e) return
         const p = area.cursorPosition
         area.remove(p - sugerencias.prefijo.length, p)
+        if (e.plantilla) { sugerencias.close(); raiz.operar("plantilla", e.plantilla); return }      // 4.5: un fragmento, con el cursor en su sitio
         area.insert(area.cursorPosition, e.insertar)
         if (e.cierre) {                              // el cierre va tras el cursor: \fra → \frac{|}{}
             const p0 = area.cursorPosition
@@ -192,14 +281,32 @@ Item {
             id: margen
             visible: raiz.conNumeros
             Layout.fillHeight: true
-            Layout.preferredWidth: metricas.advanceWidth("0") * Math.max(3, String(raiz.inicios.length).length) + Kirigami.Units.largeSpacing * 2
+            Layout.preferredWidth: metricas.advanceWidth("0") * Math.max(3, String(raiz.inicios.length).length) + Kirigami.Units.largeSpacing * (raiz.conMarcadores ? 3 : 2)
             clip: true
             Accessible.ignored: true
             Rectangle { anchors.fill: parent; color: Kirigami.Theme.alternateBackgroundColor }
             Repeater {
                 model: raiz.lineasVisibles
                 delegate: QQC2.Label {
+                    id: numero
                     required property var modelData
+                    readonly property string aviso: raiz.avisos[String(modelData.n)] || ""
+                    readonly property bool marcada: raiz.marcadores.indexOf(modelData.n) >= 0
+                    Rectangle {                          // el marcador (4.5): una banda del acento a la izquierda del número
+                        visible: numero.marcada
+                        width: Kirigami.Units.smallSpacing
+                        height: Math.min(parent.height, metricas.height)
+                        radius: width / 2
+                        color: Kirigami.Theme.highlightColor
+                    }
+                    Rectangle {                          // el aviso de la comprobación (4.5)
+                        visible: numero.aviso !== "" && numero.aviso !== "informacion"
+                        x: Kirigami.Units.smallSpacing * 1.5
+                        y: (Math.min(parent.height, metricas.height) - height) / 2
+                        width: Kirigami.Units.smallSpacing * 1.5; height: width; radius: width / 2
+                        color: numero.aviso === "error" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.neutralTextColor
+                    }
+                    TapHandler { enabled: raiz.conMarcadores; onTapped: raiz.controlador.alternarMarcador(raiz.ruta, numero.modelData.n) }
                     x: 0
                     y: modelData.y
                     width: margen.width - Kirigami.Units.smallSpacing * 2
@@ -232,11 +339,35 @@ Item {
                 persistentSelection: true
                 tabStopDistance: metricas.advanceWidth(" ") * 2
                 Accessible.name: raiz.Accessible.name
-                background: Rectangle { color: Kirigami.Theme.backgroundColor }
+                background: Rectangle {
+                    color: Kirigami.Theme.backgroundColor
+                    Rectangle {                          // la línea del cursor (4.5)
+                        visible: raiz.resaltarLinea && area.activeFocus
+                        width: parent.width
+                        y: area.cursorRectangle.y; height: area.cursorRectangle.height
+                        color: Qt.alpha(Kirigami.Theme.textColor, 0.06)
+                    }
+                    Repeater {                           // el delimitador del cursor y su pareja (4.5)
+                        model: raiz.pareja.length === 2 ? raiz.pareja.filter(x => x >= 0) : []
+                        delegate: Rectangle {
+                            required property var modelData
+                            readonly property rect sitio: { area.contentWidth; area.contentHeight; return area.positionToRectangle(modelData) }
+                            x: sitio.x; y: sitio.y; height: sitio.height; width: metricas.advanceWidth("(")
+                            radius: Kirigami.Units.cornerRadius / 2
+                            color: Qt.alpha(raiz.pareja[1] < 0 ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.highlightColor, 0.35)
+                        }
+                    }
+                }
 
-                onTextChanged: { if (raiz.cargado) raiz.modificado = area.text !== raiz.original; temporizador.restart() }
+                onTextChanged: {
+                    if (raiz.cargado) { raiz.modificado = area.text !== raiz.original; if (area.activeFocus) raiz.anotarCambio() }
+                    temporizador.restart()
+                }
                 onWidthChanged: temporizador.restart()
-                onCursorPositionChanged: if (sugerencias.opened && area.cursorPosition < sugerencias.inicio) sugerencias.close()
+                onCursorPositionChanged: {
+                    if (sugerencias.opened && area.cursorPosition < sugerencias.inicio) sugerencias.close()
+                    if (raiz.resaltarPareja) pausaPareja.restart()
+                }
 
                 Keys.onPressed: event => {
                     if (sugerencias.opened) {
@@ -245,6 +376,7 @@ Item {
                         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab) { raiz.aceptarSugerencia(); event.accepted = true; return }
                         if (event.key === Qt.Key_Escape) { sugerencias.close(); event.accepted = true; return }
                     }
+                    if ((raiz.autocierre || raiz.autosangria) && raiz.teclaDeEscritura(event)) event.accepted = true
                 }
                 Keys.onReleased: event => {
                     if (typeof raiz.disparaCompletado !== "function") return
@@ -254,6 +386,7 @@ Item {
                     else if (sugerencias.opened) sugerencias.close()
                 }
 
+                WheelHandler { acceptedModifiers: Qt.ControlModifier; onWheel: event => raiz.zoomPedido(event.angleDelta.y > 0 ? 1 : -1) }
                 TapHandler {
                     acceptedModifiers: Qt.ControlModifier
                     onTapped: (punto) => {
