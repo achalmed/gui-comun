@@ -9,6 +9,7 @@ actualizado: 2026-12-23
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-12-23 | **`PestanasArchivos` marcaba otra pestaña** si nacía con archivos ya abiertos (se vio en Ñawinchay): la `TabBar` corre su índice al insertar; ahora se repone con `setCurrentIndex`. 223 pruebas; sin versión | `CHANGELOG.md` [Unreleased]; `tests/test_qml.py::test_pestanas_archivos_marca_la_del_controlador` |
 | 2026-12-23 | **4.5.0, las órdenes de edición de la familia** (fusionado en `main`): operaciones puras, fragmentos, símbolos, búsqueda en el proyecto, comprobación mientras se escribe y submenús que se construyen al abrirse; lo nuevo, apagado por omisión | `CHANGELOG.md` [4.5.0] |
 | 2026-11-22 | **4.4.1 publicada**: el nombre «Lliphi Dark» de abajo, fusionado en `main` (avance rápido) con la etiqueta `v4.4.1` y empujado | `CHANGELOG.md` [4.4.1] |
 | 2026-11-22 | El submenú de esquemas llama «Lliphi Dark» a la variante de Kvantum (pedido del autor con una captura: «simplemente debe decir Lliphi Dark») | `CHANGELOG.md` [Unreleased] |

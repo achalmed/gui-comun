@@ -34,6 +34,11 @@ Item {
         sourceComponent: QQC2.TabBar {
             currentIndex: raiz.controlador ? raiz.controlador.indiceActual : -1
             Accessible.name: "Archivos abiertos"
+            // Al insertar una pestaña, la TabBar corre su índice por su cuenta: creada con archivos ya abiertos marcaba otra.
+            // `setCurrentIndex` lo repone sin romper la ligadura de arriba.
+            function reponer() { if (raiz.controlador) setCurrentIndex(raiz.controlador.indiceActual) }
+            Component.onCompleted: reponer()
+            onCountChanged: Qt.callLater(reponer)
 
             Repeater {
                 model: raiz.controlador ? raiz.controlador.abiertos : null

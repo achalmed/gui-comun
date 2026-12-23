@@ -456,3 +456,55 @@ def test_editor_texto_sugerencia_deja_el_cursor_antes_del_cierre(tmp_path):
     nuevo, existente = datos["resultados"]
     assert nuevo == {"texto": "frac{}{}", "cursor": 5}, nuevo                 # frac{|}{}
     assert existente == {"texto": "frac{}{} y más", "cursor": 5}, existente
+
+
+GUION_PESTANAS = r"""
+import os, sys
+from gui_comun.nucleo import Aplicacion
+from gui_comun.modelos import ModeloLista
+from gui_comun.qt import QObject, Property, Signal
+from PySide6.QtCore import QUrl
+from PySide6.QtQml import QQmlComponent, QQmlExpression, qmlContext
+
+class Abiertos(QObject):
+    cambiadas = Signal()
+    def __init__(self, cuantos, actual):
+        super().__init__()
+        self.m, self.actual = ModeloLista(("ruta", "nombre", "modificado", "solo_lectura"), parent=self), actual
+        for i in range(cuantos): self.anadir(i)
+    def anadir(self, i):
+        self.m.anadir({"ruta": f"/{i}", "nombre": f"n{i}", "modificado": False, "solo_lectura": False})
+    @Property(QObject, constant=True)
+    def abiertos(self): return self.m
+    @Property(int, notify=cambiadas)
+    def indiceActual(self): return self.actual
+
+app, vivos = Aplicacion("prueba", "prueba"), []
+def marcada(p):
+    for _ in range(20): app.app.processEvents()
+    v = QQmlExpression(qmlContext(p), p, '(() => { const b = children[0].item; const m = []; for (let i = 0; i < b.count; i++) '
+                       'if (b.itemAt(i).checked) m.push(i); return b.currentIndex + ":" + m.join(",") })()').evaluate()
+    return v[0] if isinstance(v, tuple) else v
+salida = []
+for cuantos, actual in ((3, 0), (3, 1), (3, 2), (5, 3), (1, 0)):
+    c = Abiertos(cuantos, actual)
+    app.motor.rootContext().setContextProperty("ctl", c)
+    k = QQmlComponent(app.motor)
+    k.setData(b'import QtQuick\nimport GuiComun\nItem { width: 600; height: 50; PestanasArchivos { objectName: "p"; anchors.fill: parent; controlador: ctl } }', QUrl())
+    o = k.create(); vivos += [c, k, o]
+    p = o.findChild(QObject, "p")
+    salida.append(marcada(p) == f"{actual}:{actual}")
+    c.anadir(9); c.actual = cuantos; c.cambiadas.emit()          # se abre otro: pasa a ser el marcado
+    salida.append(marcada(p) == f"{cuantos}:{cuantos}")
+    c.m.quitar(0); c.actual = cuantos - 1; c.cambiadas.emit()    # se cierra uno de antes: sigue marcado el mismo
+    salida.append(marcada(p) == f"{cuantos - 1}:{cuantos - 1}")
+print("MARCADAS", salida, flush=True)
+os._exit(0)
+"""
+
+
+@requiere_kirigami
+def test_pestanas_archivos_marca_la_del_controlador(tmp_path):
+    """Creada con archivos ya abiertos, la TabBar corría su índice al insertar las pestañas y marcaba otra."""
+    r = correr_hijo(GUION_PESTANAS, tmp_path)
+    assert "MARCADAS " + str([True] * 15) in r.stdout, r.stdout + r.stderr[-2000:]
