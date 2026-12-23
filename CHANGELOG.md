@@ -10,6 +10,8 @@ La versión vive en `gui_comun/__init__.py` y en `pyproject.toml`. Las secciones
 
 ## [Unreleased]
 
+## [4.5.1] - 2026-12-23
+
 ### Fixed
 - `PestanasArchivos` marca siempre la pestaña del controlador. Creada con archivos ya abiertos (Ñawinchay al abrir el
   segundo libro, un studio que recupera los de la sesión anterior), la `TabBar` corría su índice al insertar las
