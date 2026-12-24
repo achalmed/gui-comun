@@ -22,6 +22,9 @@ La versión vive en `gui_comun/__init__.py` y en `pyproject.toml`. Las secciones
   - `BarraMedida` y `AnilloProgreso`: cuánto de un todo, con umbrales de aviso y crítico.
   - `Mensajes.mostrarPista(texto, accion)`: la pista de la barra de estado con un botón («Deshacer»).
   - La página «Indicadores y medidas» de la galería.
+- `gui_comun.galeria.captura.entorno_de_captura(carpeta, esquema)`: el entorno común de los `capturar.py`, aislado del
+  autor (preferencias, caché y datos temporales) pero con sus iconos y esquemas a la vista (`XDG_DATA_DIRS`). Dos
+  capturadores escondían el tema de iconos y sacaban la captura oscura en claro.
 
 ### Fixed
 - `VentanaBase` no usa el menú global sin compositor. En `offscreen` con el tema de plataforma de KDE y bus de sesión,
