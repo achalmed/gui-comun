@@ -157,13 +157,18 @@ class Errores(QObject):
     # ------------------------------------------------------------ presentar
     def presentar(self, descripcion: str, causa: str = "", recurso: str = "", accion: str = "", detalle: str = "",
                   nivel: str = "error") -> dict:
-        """Añade un error a la cola y lo devuelve como dict ({descripcion, causa, recurso, accion, detalle, nivel, hora})."""
+        """Añade un error a la cola y lo devuelve como dict ({descripcion, causa, recurso, accion, detalle, nivel, hora}).
+
+        4.7: `recursoTexto` es el recurso como se enseña (la carpeta de inicio, «~»); `recurso` sigue entero, que es lo
+        que se abre, se muestra en el gestor de archivos y se copia."""
+        from gui_comun.format import ruta_corta
         error = {"descripcion": descripcion or "Ocurrió un error", "causa": causa or "", "recurso": str(recurso or ""),
+                 "recursoTexto": ruta_corta(str(recurso or "")),
                  "accion": accion or "", "detalle": _recortar(detalle), "nivel": nivel if nivel in NIVELES else "error",
                  "hora": time.strftime("%H:%M:%S")}
         if self._consola is not None:
             self._consola.registrar(error["nivel"] if error["nivel"] != "informacion" else "info",
-                                    " · ".join(p for p in (error["descripcion"], error["causa"], error["recurso"]) if p))
+                                    " · ".join(p for p in (error["descripcion"], error["causa"], error["recursoTexto"]) if p))
         if len(self._cola) >= _MAX_PENDIENTES:
             self._omitidos += 1
         else:
@@ -197,7 +202,8 @@ class Errores(QObject):
                       accion: str = "") -> dict:
         """Presenta un proceso fallido: causa por su código y su salida; el detalle, la orden y sus últimas líneas."""
         causa, accion_p = explicar_codigo(codigo, salida)
-        detalle = "$ " + " ".join(argv) + f"\n(código de salida {codigo})\n\n" + (salida or "")
+        from gui_comun.format import sin_casa
+        detalle = "$ " + sin_casa(" ".join(argv)) + f"\n(código de salida {codigo})\n\n" + (salida or "")
         return self.presentar(descripcion, causa, recurso, accion or accion_p, detalle)
 
     # ----------------------------------------------------------------- cola

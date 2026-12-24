@@ -32,14 +32,28 @@ from __future__ import annotations
 
 import collections
 import re
+import sys
 import time
+import weakref
 from typing import Callable
 
 from gui_comun import errores as _errores
-from gui_comun.format import format_duration
+from gui_comun.format import format_duration, sin_casa
 from gui_comun.qt import QObject, Property, Signal, Slot
 from gui_comun.workers.function_worker import FunctionWorker
 from gui_comun.workers.process_worker import ProcessWorker
+
+
+_INSTANCIAS: "weakref.WeakSet" = weakref.WeakSet()          # 4.7: para esperar a todas al salir (`esperar_todas`)
+
+
+def esperar_todas(ms: int = 5000, cancelar: bool = False) -> bool:
+    """4.7: espera a que no quede ningún hilo de ninguna `Tareas` viva; `Aplicacion.ejecutar` la llama al salir."""
+    fin = time.monotonic() + ms / 1000
+    limpio = True
+    for tareas in list(_INSTANCIAS):
+        limpio = tareas.esperar(max(1, int((fin - time.monotonic()) * 1000)), cancelar=cancelar) and limpio
+    return limpio
 
 
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*\x07|\x1b[()][A-Za-z0-9]|\r")
@@ -64,6 +78,7 @@ class Tareas(QObject):
         self._elemento = ""
         self._inicio = 0.0
         self._operacion = ""
+        _INSTANCIAS.add(self)
 
     # ----------------------------------------------------------- lanzar
     def funcion(self, nombre: str, fn: Callable, *args, al_terminar: Callable | None = None,
@@ -114,7 +129,7 @@ class Tareas(QObject):
             lambda codigo, w=worker: self._fin(w, "ok" if codigo == 0 else ("warn" if w.cancelado else "error"),
                                                "" if codigo == 0 else ("cancelada" if w.cancelado else f"código de salida {codigo}"),
                                                al_terminar, codigo))
-        self._linea("$ " + " ".join(argv), "cmd")
+        self._linea("$ " + sin_casa(" ".join(argv)), "cmd")        # 4.7: la carpeta de inicio, como «~»
         self._arrancar(worker, nombre)
         return worker
 
@@ -218,7 +233,7 @@ class Tareas(QObject):
             salida = "\n".join(worker.salida_reciente)
             codigo = valor if isinstance(valor, int) else -1
             causa, accion = _errores.explicar_codigo(codigo, salida)
-            tecnico = "$ " + " ".join(argv) + f"\n(código de salida {codigo})\n\n" + salida
+            tecnico = "$ " + sin_casa(" ".join(argv)) + f"\n(código de salida {codigo})\n\n" + salida
             self._errores_de(worker, nombre, f"Falló «{nombre}»", causa, accion, tecnico,
                              getattr(worker, "cwd_tarea", "") or (argv[0] if argv else ""))
             return
@@ -275,7 +290,34 @@ class Tareas(QObject):
     def cuantas(self) -> int:
         return sum(1 for w in self._vivos if not getattr(w, "silenciosa", False))
 
-    def esperar(self, ms: int = 30000) -> None:
-        """Para las pruebas: espera a que terminen los hilos (el bucle de eventos debe correr aparte)."""
-        for w in list(self._vivos):
-            w.wait(ms)
+    def vivos(self) -> list:
+        """4.7: los hilos que siguen corriendo (los terminados que aún no pasaron por el bucle de eventos no cuentan)."""
+        return [w for w in list(self._vivos) if w.isRunning()]
+
+    def esperar(self, ms: int = 30000, cancelar: bool = False) -> bool:
+        """Espera a que no quede ningún hilo corriendo y dice si lo consiguió dentro del plazo (el bucle de eventos
+        corre aparte: los `al_terminar` llegan cuando vuelva a girar).
+
+        4.7: vuelve a mirar hasta que no quede ninguno. Antes miraba una vez: si mientras esperaba a un hilo nacía
+        otro (una lectura encadenada, una tarea que la ventana lanza al destruirse), ese quedaba vivo y Qt abortaba al
+        destruirlo («QThread: Destroyed while thread is still running», código 250). `cancelar` pide antes a cada
+        hilo que termine (al salir de la aplicación)."""
+        fin = time.monotonic() + ms / 1000
+        avisados: set[int] = set()
+        while True:
+            corriendo = self.vivos()
+            if not corriendo:
+                return True
+            if cancelar:
+                for w in corriendo:
+                    if id(w) not in avisados:
+                        avisados.add(id(w))
+                        w.cancelado = True
+                        w.cancel()
+            resta = int((fin - time.monotonic()) * 1000)
+            if resta <= 0:
+                nombres = ", ".join(str(getattr(w, "description", "")) or "sin nombre" for w in corriendo)
+                print(f"gui_comun.tareas: {len(corriendo)} hilo(s) siguen corriendo tras {ms} ms: {nombres}", file=sys.stderr)
+                return False
+            for w in corriendo:
+                w.wait(max(1, min(resta, 200)))

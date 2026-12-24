@@ -15,6 +15,11 @@ Qué deja:
 - los iconos, esquemas y tipografías del usuario a la vista por `XDG_DATA_DIRS` (solo lectura);
 - el esquema pedido, con Kvantum a juego (`esquema.entorno_con_esquema`), o el del escritorio si no se pide ninguno;
 - sin pantalla (`offscreen`) y con el tema de plataforma de KDE, salvo que el entorno ya diga otra cosa.
+
+4.7: las cachés que cuesta rehacer se quedan en las del usuario. Con `XDG_CACHE_HOME` temporal matplotlib rehacía su
+índice de tipografías en cada captura, y con la carpeta de inicio cambiada (`casa=`, o un `HOME` que ya llega distinto
+del de la cuenta) luaotfload rehacía su base de fuentes (40 s por captura con LuaLaTeX): `MPLCONFIGDIR` y `TEXMFVAR`
+apuntan a las reales, salvo que el entorno ya las fije. Son cachés: no enseñan nada del autor en la captura.
 """
 
 from __future__ import annotations
@@ -29,18 +34,42 @@ from .esquema import entorno_con_esquema
 _ASPECTO = ("kdeglobals", "kcminputrc", "kwinrc", "Kvantum", "fontconfig")
 
 
+def casa_del_usuario() -> Path:
+    """La carpeta de inicio de la cuenta, aunque `HOME` ya esté cambiada (un capturador con la casa temporal)."""
+    try:
+        import pwd
+        return Path(pwd.getpwuid(os.getuid()).pw_dir)
+    except (ImportError, KeyError):
+        return Path.home()
+
+
 def datos_del_usuario() -> Path:
-    """La carpeta de datos real del usuario (donde están sus iconos y esquemas), aunque `XDG_DATA_HOME` ya esté cambiada."""
-    return Path.home() / ".local" / "share"
+    """La carpeta de datos real del usuario (donde están sus iconos y esquemas), aunque `XDG_DATA_HOME` o `HOME` ya
+    estén cambiadas."""
+    return casa_del_usuario() / ".local" / "share"
+
+
+def texmfvar_del_usuario() -> Path | None:
+    """El `TEXMFVAR` de la cuenta (`~/.texliveAAAA/texmf-var`, el más reciente), donde luaotfload guarda su base de
+    fuentes; None si no hay TeX Live de usuario."""
+    candidatos = sorted(p for p in casa_del_usuario().glob(".texlive*/texmf-var") if p.is_dir())
+    return candidatos[-1] if candidatos else None
+
+
+def cache_del_usuario() -> Path:
+    """La caché real de la cuenta (`~/.cache`), aunque `XDG_CACHE_HOME` o `HOME` estén cambiadas."""
+    return casa_del_usuario() / ".cache"
 
 
 def entorno_de_captura(carpeta: str | Path, esquema: str | Path | None = None, *, sin_pantalla: bool = True,
-                       graficos: bool = False, base: dict[str, str] | None = None) -> dict[str, str]:
+                       graficos: bool = False, base: dict[str, str] | None = None,
+                       casa: str | Path | None = None) -> dict[str, str]:
     """El entorno de un proceso que captura una ventana de la familia.
 
     `carpeta`: temporal, de quien llama (se crean dentro `config`, `cache` y `data`). `esquema`: un `.colors`; sin él, el
     del escritorio. `graficos`: pide el renderizador `rhi` de Qt Quick, con el que los gráficos de QuickCharts se dibujan
-    sin pantalla (más lento; solo para las vistas con gráficos). `base`: el entorno de partida (por omisión, el actual)."""
+    sin pantalla (más lento; solo para las vistas con gráficos). `base`: el entorno de partida (por omisión, el actual).
+    `casa` (4.7): una carpeta de inicio temporal (`HOME`), para que ninguna ruta de la captura enseñe la del autor."""
     carpeta = Path(carpeta)
     config, cache, datos = carpeta / "config", carpeta / "cache", carpeta / "data"
     for d in (config, cache, datos):
@@ -74,6 +103,15 @@ def entorno_de_captura(carpeta: str | Path, esquema: str | Path | None = None, *
     propia = str(datos_del_usuario())
     env["XDG_DATA_DIRS"] = ":".join([propia] + [p for p in resto if p != propia])
     env.pop("KDE_COLOR_SCHEME_PATH", None)        # no hace nada sin pantalla y confunde: el esquema va en kdeglobals
+    if casa is not None:
+        Path(casa).mkdir(parents=True, exist_ok=True)
+        env["HOME"] = str(casa)
+    # 4.7: las cachés caras, en las del usuario (ver el docstring del módulo); lo que el entorno ya fije, se respeta
+    env.setdefault("MPLCONFIGDIR", str(cache_del_usuario() / "matplotlib"))
+    if env.get("HOME") and Path(env["HOME"]) != casa_del_usuario() and "TEXMFVAR" not in env:
+        texmfvar = texmfvar_del_usuario()
+        if texmfvar is not None:
+            env["TEXMFVAR"] = str(texmfvar)
     if sin_pantalla:
         env["QT_QPA_PLATFORM"] = "offscreen"
     if graficos:

@@ -437,6 +437,30 @@ class Acciones(QAbstractListModel):
     def nombres(self) -> list[str]:
         return [a.nombre for a in self._acciones]
 
+    def en_menus(self) -> list[str]:
+        """4.7: los nombres de las acciones que están en algún menú (con sus submenús), en su orden y sin repetir.
+        Para la prueba «toda acción está en un menú» de un studio, sin leer `_menus`."""
+        vistos: dict[str, None] = {}
+
+        def recorrer(elementos):
+            for e in elementos:
+                if e.get("tipo") == "accion":
+                    vistos.setdefault(e["nombre"])
+                elif e.get("tipo") == "menu":
+                    recorrer(e.get("elementos", []))
+        recorrer(self._menus)
+        return list(vistos)
+
+    def sin_menu(self) -> list[str]:
+        """4.7: las acciones registradas que no están en ningún menú."""
+        puestas = set(self.en_menus())
+        return [n for n in self.nombres() if n not in puestas]
+
+    @Slot(str, result=bool)
+    def enMenu(self, nombre: str) -> bool:
+        """4.7: si la acción está en algún menú."""
+        return nombre in self.en_menus()
+
     @Slot(str, result=QObject)
     def accion(self, nombre: str) -> Accion | None:
         return self._por_nombre.get(nombre)
@@ -486,6 +510,8 @@ class Acciones(QAbstractListModel):
 
     @Slot(str, bool)
     def marcar(self, nombre: str, valor: bool) -> None:
+        """Marca o desmarca una acción marcable; también desde QML (`acciones.marcar("ventana.inferior", false)`: lo
+        que hace el botón de cerrar de un panel). Una acción que no existe no es un error."""
         if nombre in self._por_nombre:
             self._por_nombre[nombre].marcada = valor
 

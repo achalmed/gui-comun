@@ -17,6 +17,8 @@ ColumnLayout {
     property string descripcion: error && error.descripcion ? error.descripcion : ""
     property string causa: error && error.causa ? error.causa : ""
     property string recurso: error && error.recurso ? error.recurso : ""
+    // 4.7: el recurso como se enseña (la carpeta de inicio, «~»); lo que se abre y se copia es `recurso`
+    property string recursoTexto: error && error.recursoTexto ? error.recursoTexto : recurso
     property string accion: error && error.accion ? error.accion : ""
     property string detalle: error && error.detalle ? error.detalle : ""
     property string nivel: error && error.nivel ? error.nivel : "error"
@@ -91,12 +93,13 @@ ColumnLayout {
             Layout.preferredWidth: Kirigami.Units.gridUnit
             spacing: Kirigami.Units.smallSpacing
             QQC2.Label {
-                text: tarjeta.recurso
+                objectName: "recursoError"
+                text: tarjeta.recursoTexto
                 font: Kirigami.Theme.fixedWidthFont
                 wrapMode: Text.WrapAnywhere
                 Layout.fillWidth: true
                 Layout.preferredWidth: Kirigami.Units.gridUnit
-                Accessible.name: "Recurso afectado: " + text
+                Accessible.name: "Recurso afectado: " + tarjeta.recurso
             }
             QQC2.ToolButton {
                 visible: tarjeta.escritorio !== null && tarjeta.recurso.startsWith("/") && tarjeta.escritorio.existe(tarjeta.recurso)

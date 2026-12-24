@@ -42,10 +42,11 @@ from gui_comun import errores as _errores
 from gui_comun import esquemas as _esquemas
 from gui_comun import i18n
 from gui_comun import iconos as _iconos
+from gui_comun import tareas as _tareas
 from gui_comun import translucidez as _translucidez
 from gui_comun.escritorio import Escritorio
 from gui_comun.notificaciones import Notificador
-from gui_comun.qt import (BINDING, Property, QApplication, QCoreApplication, QEvent, QGuiApplication, QIcon, QObject,
+from gui_comun.qt import (BINDING, Property, QApplication, QCoreApplication, QCursor, QEvent, QGuiApplication, QIcon, QObject, QPoint,
                           QQmlApplicationEngine, QQmlPropertyMap, QQuickWindow, Qt, QTimer, QTranslator, QUrl, cast,
                           Slot, version_qt)
 
@@ -137,6 +138,7 @@ class Aplicacion:
         self._avisos: list[str] = []
         self.motor.warnings.connect(self._anotar_avisos)
         self._raiz = None
+        self.espera_al_salir_ms = 5000                            # 4.7: lo que `ejecutar` espera a los hilos de las tareas
         self.errores = _errores.Errores()                         # 3.0: errores presentables
         _errores.fijar_predeterminado(self.errores)               # Tareas y Escritorio lo usan sin que nadie se lo pase
         self.escritorio = Escritorio(self.errores)                # 3.0: abrir, mostrar en Dolphin, abrir carpeta
@@ -186,6 +188,8 @@ class Aplicacion:
             QTimer.singleShot(0, self.app.quit)
         codigo = self.app.exec()
         self.cerrar()
+        # 4.7: la ventana, al destruirse, aún puede lanzar tareas; con un hilo vivo al salir Qt aborta (código 250)
+        _tareas.esperar_todas(self.espera_al_salir_ms, cancelar=True)
         return codigo
 
     def cerrar(self) -> None:
@@ -209,12 +213,64 @@ class Aplicacion:
         """La ventana raíz como `QQuickWindow` (para capturas, geometría, foco)."""
         return cast(self._raiz, QQuickWindow) if self._raiz is not None else None
 
-    def capturar(self, ruta_png: str | Path, espera_ms: int = 1500, salir: bool = True) -> None:
-        """Guarda una captura de la ventana cuando lleve `espera_ms` dibujándose (documentación y galería)."""
+    def sin_pantalla(self) -> bool:
+        """Si la aplicación corre sin pantalla (`offscreen`, `minimal`): una captura o una prueba."""
+        return QGuiApplication.platformName() in ("offscreen", "minimal")
+
+    def apartar_puntero(self) -> None:
+        """4.7: sin pantalla el puntero nace en la esquina de la ventana, sobre el primer menú, que saldría resaltado
+        en todas las capturas: lo lleva al borde inferior. Con pantalla no hace nada (el puntero es del usuario)."""
+        ventana = self.ventana()
+        if ventana is not None and self.sin_pantalla():
+            QCursor.setPos(ventana.mapToGlobal(QPoint(ventana.width() // 2, max(0, ventana.height() - 4))))
+
+    def repintar(self) -> None:
+        """4.7: obliga a repintar la escena entera, en su orden (un píxel de ancho, ida y vuelta). Sin pantalla pinta
+        el renderizador de software, que repinta solo lo que cambió: un icono de máscara que se tiñe de nuevo con un
+        diálogo modal abierto quedaba pintado sobre el fondo del diálogo."""
+        ventana = self.ventana()
+        if ventana is None:
+            return
+        ancho = ventana.width()
+        ventana.setWidth(ancho + 1)
+        self.app.processEvents()
+        ventana.setWidth(ancho)
+        self.app.processEvents()
+
+    def capturar(self, ruta_png: str | Path, espera_ms: int = 1500, salir: bool = True, *, cuando=None,
+                 plazo_ms: int = 15000, repintar: bool = True, al_capturar=None) -> None:
+        """Guarda una captura de la ventana cuando lleve `espera_ms` dibujándose (documentación y galería).
+
+        4.7: `cuando` es una condición (`lambda: not biblioteca.cargando`) que se espera, además de `espera_ms`, hasta
+        `plazo_ms`: con la máquina ocupada un tiempo fijo no basta y la foto salía a medio cargar. Si el plazo se
+        acaba, captura igual y lo dice por stderr. Antes de la foto aparta el puntero (sin pantalla) y repinta la
+        escena (`repintar=False` lo omite). `al_capturar(ruta, a_tiempo)` avisa cuando la foto está guardada."""
+        import time
+        QTimer.singleShot(0, self.apartar_puntero)          # con la ventana ya cargada (o al empezar el bucle de eventos)
+        limite = time.monotonic() + (espera_ms + plazo_ms) / 1000
+
+        def _lista() -> bool:
+            try:
+                return cuando is None or bool(cuando())
+            except Exception as exc:      # noqa: BLE001 — una condición que revienta no deja la captura sin hacer
+                print(f"{self.nombre}: la condición de la captura falló: {exc}", file=sys.stderr)
+                return True
+
         def _capturar():
+            a_tiempo = _lista()
+            if not a_tiempo and time.monotonic() < limite:
+                QTimer.singleShot(100, _capturar)
+                return
+            if not a_tiempo:
+                print(f"{self.nombre}: la captura no esperó más ({plazo_ms} ms): {ruta_png}", file=sys.stderr)
             ventana = self.ventana()
             if ventana is not None:
+                self.apartar_puntero()
+                if repintar:
+                    self.repintar()
                 ventana.grabWindow().save(str(ruta_png))
+            if al_capturar is not None:
+                al_capturar(str(ruta_png), a_tiempo)
             if salir:
                 self.app.quit()
         QTimer.singleShot(espera_ms, _capturar)
