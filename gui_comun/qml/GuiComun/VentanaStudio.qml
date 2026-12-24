@@ -23,12 +23,25 @@ VentanaBase {
     property string resumen: ""
     property string contexto: ""
     property alias herramientasExtra: zonaExtra.data
+    // 4.7: controles propios en la barra de estado, junto al resumen (`BarraEstado.extra`)
+    property alias estadoExtra: barraEstado.extra
 
     // --- estado de los paneles (recordado) ---
     property bool mostrarNavegacion: true
     property bool mostrarDetalles: true
     property bool mostrarInferior: false
     property bool abrirInferiorAlEmpezarTarea: true
+    // 4.7: el panel inferior solo se ve donde sirve (una vista, un modo): con false queda oculto, su botón también, y
+    // `mostrarInferior` conserva lo que el usuario eligió para cuando vuelva
+    property bool inferiorDisponible: true
+    // 4.7: con la ventana estrecha el panel de detalles es un cajón sobre el centro; arranca cerrado (y se cierra al
+    // estrecharse) y `mostrarDetalles` vuelve a lo que valía al ensancharse. true: como hasta 4.6, abierto
+    property bool detallesAbiertosAlEstrechar: false
+    // lo que vale `mostrarDetalles` con la ventana ancha: es lo que se recuerda entre sesiones
+    property bool detallesAlAncho: mostrarDetalles
+    property bool detallesIniciados: false
+    readonly property bool cajonDetallesAbierto: cajonDetalles.drawerOpen
+    readonly property bool inferiorVisible: ranuraInferior.visible
     property int anchoEstrecho: 900
     property int anchoMedio: 1200
     readonly property bool estrecha: width < anchoEstrecho
@@ -46,7 +59,7 @@ VentanaBase {
         id: ajustes
         category: ventana.claveAjustes
         property alias navegacion: ventana.mostrarNavegacion
-        property alias detalles: ventana.mostrarDetalles
+        property alias detalles: ventana.detallesAlAncho
         property alias inferior: ventana.mostrarInferior
         property var divisionHorizontal
         property var divisionVertical
@@ -65,7 +78,12 @@ VentanaBase {
     onNavegacionChanged: { colocar(navegacion, ranuraNavegacion); if (navegacion && navegacion.hasOwnProperty("plegado")) navegacion.plegado = Qt.binding(() => ventana.estrecha) }
     onCentroChanged: colocar(centro, ranuraCentro)
     onDetallesChanged: colocarDetalles()
-    onEstrechaChanged: colocarDetalles()
+    onEstrechaChanged: {
+        colocarDetalles()
+        if (!detallesIniciados || detallesAbiertosAlEstrechar) return
+        if (estrecha) mostrarDetalles = false                    // el cajón no tapa el centro sin que se pida
+        else { mostrarDetalles = detallesAlAncho || mostrarDetalles; detallesAlAncho = mostrarDetalles }
+    }
     onInferiorChanged: {
         colocar(inferior, ranuraInferior)
         if (inferior && inferior.cerrar !== undefined) inferior.cerrar.connect(() => { ventana.mostrarInferior = false })
@@ -80,7 +98,11 @@ VentanaBase {
         marcar("ventana.inferior", mostrarInferior)
     }
     onMostrarNavegacionChanged: sincronizarMarcas()
-    onMostrarDetallesChanged: sincronizarMarcas()
+    onMostrarDetallesChanged: {
+        if (detallesIniciados && (!estrecha || detallesAbiertosAlEstrechar)) detallesAlAncho = mostrarDetalles
+        sincronizarMarcas()
+    }
+    onInferiorDisponibleChanged: if (existe("ventana.inferior")) acciones.habilitar("ventana.inferior", inferiorDisponible)
     onMostrarInferiorChanged: sincronizarMarcas()
     onAccionesChanged: sincronizarMarcas()
 
@@ -106,6 +128,13 @@ VentanaBase {
         colocar(inferior, ranuraInferior)
         if (ajustes.divisionHorizontal) horizontal.restoreState(ajustes.divisionHorizontal)
         if (ajustes.divisionVertical) vertical.restoreState(ajustes.divisionVertical)
+        // 4.7: lo recordado (o, sin nada guardado, lo que declaró el studio) es el valor con la ventana ancha
+        const ancho = detallesAlAncho
+        detallesAlAncho = ancho
+        const visto = estrecha && !detallesAbiertosAlEstrechar ? false : ancho
+        if (mostrarDetalles !== visto) mostrarDetalles = visto
+        detallesIniciados = true
+        if (existe("ventana.inferior") && !inferiorDisponible) acciones.habilitar("ventana.inferior", false)
         sincronizarMarcas()
     }
     Component.onDestruction: {
@@ -135,7 +164,7 @@ VentanaBase {
             QQC2.ToolSeparator { visible: zonaExtra.children.length > 0 }
             BotonAccion { visible: ventana.existe("ventana.navegacion") && ventana.navegacion !== null; accion: ventana.existe("ventana.navegacion") ? ventana.acciones.accion("ventana.navegacion") : null; conTexto: false }
             BotonAccion { visible: ventana.existe("ventana.detalles") && ventana.detalles !== null; accion: ventana.existe("ventana.detalles") ? ventana.acciones.accion("ventana.detalles") : null; conTexto: false }
-            BotonAccion { visible: ventana.existe("ventana.inferior") && ventana.inferior !== null; accion: ventana.existe("ventana.inferior") ? ventana.acciones.accion("ventana.inferior") : null; conTexto: false }
+            BotonAccion { visible: ventana.existe("ventana.inferior") && ventana.inferior !== null && ventana.inferiorDisponible; accion: ventana.existe("ventana.inferior") ? ventana.acciones.accion("ventana.inferior") : null; conTexto: false }
             QQC2.ToolButton {
                 icon.name: "overflow-menu"
                 text: "Menú"
@@ -192,7 +221,7 @@ VentanaBase {
 
         Item {
             id: ranuraInferior
-            visible: ventana.mostrarInferior && ventana.inferior !== null
+            visible: ventana.mostrarInferior && ventana.inferiorDisponible && ventana.inferior !== null
             QQC2.SplitView.preferredHeight: ventana.inferior && ventana.inferior.altoPreferido !== undefined ? ventana.inferior.altoPreferido : Kirigami.Units.gridUnit * 9
             QQC2.SplitView.minimumHeight: ventana.inferior && ventana.inferior.altoMinimo !== undefined ? ventana.inferior.altoMinimo : Kirigami.Units.gridUnit * 5
         }
@@ -206,13 +235,17 @@ VentanaBase {
         modal: true
         handleVisible: false
         width: Math.min(ventana.width * 0.8, Kirigami.Units.gridUnit * 28)
-        drawerOpen: ventana.estrecha && ventana.mostrarDetalles && ventana.detalles !== null
+        // 4.7: no es una ligadura (el cajón de Kirigami escribe en `drawerOpen` al abrirse y la rompe): lo mueve
+        // `cajonPedido`, y solo cuando la ventana ya decidió cómo arranca
+        readonly property bool pedido: ventana.detallesIniciados && ventana.estrecha && ventana.mostrarDetalles && ventana.detalles !== null
+        onPedidoChanged: drawerOpen = pedido
         onDrawerOpenChanged: if (!drawerOpen && ventana.estrecha && ventana.mostrarDetalles) ventana.mostrarDetalles = false
         contentItem: Item { id: ranuraDetallesCajon; implicitWidth: cajonDetalles.width }
     }
 
     // ------------------------------------------------------------------ barra de estado
     footer: BarraEstado {
+        id: barraEstado
         resumen: ventana.resumen
         contexto: ventana.contexto
         tareas: ventana.tareas

@@ -218,3 +218,100 @@ def test_opcion_avisa_si_el_icono_no_es_simbolico(tmp_path):
         pytest.skip("el tema de iconos de la prueba no se pudo activar")
     assert r["bloque"] is False and r["trazo"] is True
     assert "bloque47" in r["_stderr"] and "no es simbólico" in r["_stderr"] and "trazo47" not in r["_stderr"]
+
+
+NAVEGACION = """
+    property var elegidas: []
+    property string vista: "paquetes"
+    PanelNavegacion {
+        id: enlazado; asignarActual: false; actual: ventana.vista; height: 300
+        secciones: [{titulo: "Áreas", filas: [{nombre: "paquetes", texto: "Paquetes", icono: "folder", contador: 18},
+                                              {nombre: "seguridad", texto: "Seguridad", icono: "folder", contador: 3, estado: "negativo"},
+                                              {nombre: "cambios", texto: "Cambios", icono: "folder", contador: "al día", estado: "positivo", estadoTexto: "sin cambios", iconoEstado: ""}]}]
+        onElegida: nombre => ventana.elegidas.push(nombre)
+    }
+    PanelNavegacion { id: clasico; x: 300; height: 300; actual: "paquetes"; secciones: enlazado.secciones }
+    function filas(panel) {
+        const salida = [], pila = [panel]
+        while (pila.length) { const o = pila.pop(); if (o.estadoTexto !== undefined && o.modelData) salida.push(o)
+                              const hijos = o.children || []; for (let i = 0; i < hijos.length; i++) pila.push(hijos[i]) }
+        return salida.sort((a, b) => a.y - b.y)
+    }
+    function hijo(raiz, nombre) {
+        const pila = [raiz]
+        while (pila.length) { const o = pila.pop(); if (o.objectName === nombre) return o
+                              const hijos = o.children || []; for (let i = 0; i < hijos.length; i++) pila.push(hijos[i]) }
+        return null
+    }
+"""
+MEDIDA_NAVEGACION = """
+    const f = filas(enlazado)
+    r.nombres = f.map(x => x.Accessible.name)
+    r.colores = f.map(x => Qt.colorEqual(hijo(x, "contadorFila").color, Kirigami.Theme.disabledTextColor))
+    r.negativo = Qt.colorEqual(hijo(f[1], "contadorFila").color, enlazado.colorEstado("negativo"))
+    r.iconos = f.map(x => hijo(x, "iconoEstado").visible)
+    f[1].clicked(); r.trasPulsar = enlazado.actual; r.elegidas = ventana.elegidas
+    ventana.vista = "cambios"; r.sigueEnlazado = enlazado.actual
+    const g = filas(clasico); g[1].clicked(); r.clasico = clasico.actual
+"""
+
+
+@requiere_kirigami
+def test_navegacion_con_estado_y_sin_asignar_actual(tmp_path):
+    r = medir(tmp_path, NAVEGACION, MEDIDA_NAVEGACION)
+    # el contador de una fila con estado lleva el color de su nivel y un icono; sin estado, el tenue de siempre
+    assert r["colores"] == [True, False, False] and r["negativo"]
+    assert r["iconos"] == [False, True, False]            # la tercera pidió no llevar icono
+    assert r["nombres"] == ["Paquetes, 18", "Seguridad, 3, problema", "Cambios, al día, sin cambios"]
+    # asignarActual: false → pulsar avisa pero no mueve `actual`, y el enlace de quien lo usa sigue vivo
+    assert r["trasPulsar"] == "paquetes" and r["elegidas"] == ["seguridad"] and r["sigueEnlazado"] == "cambios"
+    assert r["clasico"] == "seguridad"                    # por omisión, como siempre
+
+
+ESTUDIO = """
+    acciones: studio.acciones; tareas: studio.tareas; consola: studio.consola
+    claveAjustes: "prueba47"
+    navegacion: Item {}
+    centro: Item {}
+    detalles: Item { id: panelDetalles }
+    inferior: Item {}
+    mostrarInferior: true
+    estadoExtra: QQC2.ToolButton { id: problemas; objectName: "problemas"; text: "2 problemas" }
+    resumen: "12 páginas"
+    property var pasos: ({})
+"""
+MEDIDA_ESTUDIO = """
+    r.estrecha = ventana.estrecha
+    r.alArrancar = [ventana.mostrarDetalles, ventana.cajonDetallesAbierto, ventana.detallesAlAncho]
+    r.marcaAlArrancar = studio.acciones.accion("ventana.detalles").marcada
+    ventana.mostrarDetalles = true
+    r.pedido = [ventana.mostrarDetalles, ventana.cajonDetallesAbierto, ventana.detallesAlAncho]
+    ventana.mostrarDetalles = false
+    ventana.anchoEstrecho = 700                  // la ventana «se ensancha»: 800 ya no es estrecha
+    r.alEnsanchar = [ventana.estrecha, ventana.mostrarDetalles]
+    ventana.mostrarDetalles = false; r.recordado = ventana.detallesAlAncho; ventana.mostrarDetalles = true
+    ventana.anchoEstrecho = 900
+    r.alEstrechar = [ventana.estrecha, ventana.mostrarDetalles, ventana.cajonDetallesAbierto, ventana.detallesAlAncho]
+    r.inferior = ventana.inferiorVisible
+    ventana.inferiorDisponible = false
+    r.inferiorOculto = [ventana.inferiorVisible, ventana.mostrarInferior, studio.acciones.accion("ventana.inferior").habilitada]
+    ventana.inferiorDisponible = true
+    r.inferiorVuelve = [ventana.inferiorVisible, studio.acciones.accion("ventana.inferior").habilitada]
+    r.extra = ventana.footer.conExtra; r.botonEnBarra = problemas.parent.objectName
+"""
+
+
+@requiere_kirigami
+def test_ventana_studio_estrecha_y_panel_inferior_por_vista(tmp_path):
+    r = medir(tmp_path, ESTUDIO, MEDIDA_ESTUDIO, raiz="VentanaStudio", ancho=800, espera=600)
+    # estrecha: el cajón de detalles arranca cerrado, sin olvidar que con la ventana ancha el panel se ve
+    assert r["estrecha"] and r["alArrancar"] == [False, False, True] and r["marcaAlArrancar"] is False
+    # pedirlo lo abre (y no cambia lo recordado para la ventana ancha)
+    assert r["pedido"] == [True, True, True]
+    # al ensanchar vuelve el panel; lo que se elija ancho es lo que se recuerda; al estrechar de nuevo, cerrado
+    assert r["alEnsanchar"] == [False, True] and r["recordado"] is False
+    assert r["alEstrechar"] == [True, False, False, True]
+    # el panel inferior por vista: no disponible, se oculta y su acción se apaga, sin perder lo elegido
+    assert r["inferior"] is True and r["inferiorOculto"] == [False, True, False] and r["inferiorVuelve"] == [True, True]
+    # el hueco de la barra de estado
+    assert r["extra"] is True and r["botonEnBarra"] == "extraBarra"

@@ -4,6 +4,9 @@
 // 4.1: la pista de `mensajes` (por omisión, los de su ventana: `mostrar(texto, "pista")`) ocupa el lugar del contexto
 // mientras dura; el studio no arma su propio `Timer`.
 // 4.6: si la pista trae una acción (`mensajes.accionPista`: «Deshacer»), su botón va al lado.
+// 4.7: `extra`, un hueco junto al resumen para un control propio (un botón «2 problemas»); con algo dentro, el resumen
+// ocupa solo lo suyo y el control queda a su lado.
+//     BarraEstado { resumen: "12 páginas"; extra: QQC2.ToolButton { text: "2 problemas"; onClicked: … } }
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -21,6 +24,9 @@ QQC2.ToolBar {
     readonly property string textoDerecha: pista !== "" ? pista : contexto
     // 4.6: la acción de la pista («Deshacer»), si la trae
     readonly property var accionPista: pista !== "" && mensajes && mensajes.accionPista ? mensajes.accionPista : null
+    // 4.7: controles propios junto al resumen
+    property alias extra: zonaExtra.data
+    readonly property bool conExtra: zonaExtra.visibleChildren.length > 0
     signal progresoPulsado()
 
     position: QQC2.ToolBar.Footer
@@ -36,8 +42,11 @@ QQC2.ToolBar {
             elide: Text.ElideRight
             font: Kirigami.Theme.smallFont        // 4.2: en letra pequeña, como la de Dolphin
             Layout.fillWidth: true
+            Layout.maximumWidth: barra.conExtra ? implicitWidth : Number.POSITIVE_INFINITY
             Accessible.name: "Resumen: " + text
         }
+        RowLayout { id: zonaExtra; objectName: "extraBarra"; visible: barra.conExtra; spacing: Kirigami.Units.smallSpacing }
+        Item { visible: barra.conExtra; Layout.fillWidth: true }
         RowLayout {
             visible: barra.tareas ? barra.tareas.activa : false
             spacing: Kirigami.Units.smallSpacing

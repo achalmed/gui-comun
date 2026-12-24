@@ -1,14 +1,20 @@
 // PanelNavegacion — el panel izquierdo compacto (como «Lugares» de Dolphin): secciones con cabecera, filas con icono,
 // texto y contador tenue; un clic elige; plegado, solo iconos con su ayuda emergente.
-// secciones: [{titulo, filas: [{nombre, texto, icono, contador, nivel, ancestros, plegable}]}]
+// secciones: [{titulo, filas: [{nombre, texto, icono, contador, nivel, ancestros, plegable, estado, iconoEstado, estadoTexto}]}]
 // Árbol (4.1): una fila con `nivel` > 0 se sangra y solo se ve si todos sus `ancestros` (los `nombre` de las filas de
 // arriba, del más alto al más cercano) están desplegados; una fila `plegable` lleva su flecha (clic: desplegar o
 // plegar; elegirla también la despliega). Elegir una fila escondida (`actual`) despliega sus ancestros.
+// 4.7: `estado` en una fila («positivo», «neutro», «negativo», «activo») da a su contador el color de ese nivel y un
+// icono (`iconoEstado`; por omisión el del nivel): «Seguridad 3» no se lee igual que «Paquetes 18». `estadoTexto` es
+// lo que oye el lector de pantalla (por omisión «correcto», «atención», «problema», «en curso»).
+// `asignarActual: false`: pulsar una fila solo emite `elegida`; `actual` lo mueve quien lo enlazó a su controlador
+// (así un atajo o la paleta de órdenes lo siguen moviendo sin reponer el enlace tras cada pulsación).
 // El contenido deja sitio a la barra de desplazamiento: los contadores no quedan debajo de ella (4.1).
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import GuiComun.Diseno
 
 QQC2.Control {
     id: panel
@@ -19,7 +25,21 @@ QQC2.Control {
     property int anchoPreferido: Kirigami.Units.gridUnit * 13
     property int anchoMinimo: Kirigami.Units.gridUnit * 9
     property var abiertos: ({})          // nombre → true: las filas plegables desplegadas
+    // 4.7: false = pulsar una fila no asigna `actual` (lo mueve el enlace de quien usa el panel)
+    property bool asignarActual: true
     signal elegida(string nombre)
+
+    readonly property bool oscuro: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
+    function colorEstado(estado) {
+        const c = Diseno.colorNivel(estado)
+        return oscuro ? Kirigami.ColorUtils.linearInterpolation(c, Kirigami.Theme.textColor, 0.3) : c
+    }
+    function iconoDeEstado(estado) {
+        return ({ positivo: "data-success", neutro: "data-warning", negativo: "data-error", activo: "view-refresh-symbolic" })[estado] || ""
+    }
+    function textoDeEstado(estado) {
+        return ({ positivo: "correcto", neutro: "atención", negativo: "problema", activo: "en curso" })[estado] || ""
+    }
 
     function abierta(nombre) { return panel.abiertos[nombre] === true }
     function fijarAbierta(nombre, abrir) {
@@ -90,6 +110,11 @@ QQC2.Control {
                             readonly property int nivel: modelData.nivel || 0
                             readonly property bool plegable: modelData.plegable === true
                             readonly property bool desplegada: plegable && panel.abierta(modelData.nombre)
+                            readonly property string estado: modelData.estado || ""
+                            readonly property string estadoTexto: estado === "" ? "" : (modelData.estadoTexto || panel.textoDeEstado(estado))
+                            readonly property string iconoEstado: estado === "" ? "" : (modelData.iconoEstado !== undefined ? modelData.iconoEstado : panel.iconoDeEstado(estado))
+                            readonly property color colorContador: highlighted && EstiloSeleccion.llena ? Qt.alpha(Kirigami.Theme.highlightedTextColor, estado === "" ? 0.75 : 1)
+                                                                 : estado === "" ? Kirigami.Theme.disabledTextColor : panel.colorEstado(estado)
                             Layout.fillWidth: true
                             visible: panel.visibleEnArbol(modelData) && (!panel.plegado || nivel === 0)
                             highlighted: panel.actual === modelData.nombre
@@ -101,7 +126,7 @@ QQC2.Control {
                             bottomPadding: Kirigami.Units.smallSpacing + Kirigami.Units.smallSpacing / 2
                             onClicked: {
                                 if (plegable && !desplegada) panel.fijarAbierta(modelData.nombre, true)
-                                panel.actual = modelData.nombre
+                                if (panel.asignarActual) panel.actual = modelData.nombre
                                 panel.elegida(modelData.nombre)
                             }
                             Keys.onRightPressed: if (plegable) panel.fijarAbierta(modelData.nombre, true)
@@ -135,6 +160,7 @@ QQC2.Control {
                                 }
                             }
                             Accessible.name: modelData.texto + (modelData.contador !== undefined ? ", " + modelData.contador : "")
+                                             + (estadoTexto !== "" ? ", " + estadoTexto : "")
                                              + (plegable ? (desplegada ? ", desplegada" : ", plegada") : "")
                             QQC2.ToolTip.visible: (panel.plegado || etiqueta.truncated) && hovered
                             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -174,11 +200,21 @@ QQC2.Control {
                                     color: fila.highlighted ? EstiloSeleccion.texto(Kirigami.Theme.textColor, Kirigami.Theme.highlightedTextColor) : Kirigami.Theme.textColor
                                     font.weight: fila.highlighted ? Font.DemiBold : Font.Normal
                                 }
+                                IconoTenido {          // 4.7: el estado de la fila, con el color de su nivel
+                                    objectName: "iconoEstado"
+                                    visible: !panel.plegado && fila.iconoEstado !== ""
+                                    source: fila.iconoEstado
+                                    color: fila.colorContador
+                                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                                    Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
                                 QQC2.Label {
+                                    objectName: "contadorFila"
                                     visible: !panel.plegado && fila.modelData.contador !== undefined && fila.modelData.contador !== ""
                                     text: fila.modelData.contador !== undefined ? fila.modelData.contador : ""
                                     font: Kirigami.Theme.smallFont
-                                    color: fila.highlighted && EstiloSeleccion.llena ? Qt.alpha(Kirigami.Theme.highlightedTextColor, 0.75) : Kirigami.Theme.disabledTextColor
+                                    color: fila.colorContador
                                 }
                             }
                         }
