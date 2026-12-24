@@ -71,7 +71,7 @@ RowLayout {
         text: raiz.texto
         font.pointSize: Kirigami.Theme.smallFont.pointSize
         font.features: { "tnum": 1 }          // 4.7: cifras del mismo ancho, no bailan al cambiar
-        color: Kirigami.Theme.disabledTextColor
+        color: Diseno.textoTenue
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideLeft
         Layout.preferredWidth: raiz.anchoTexto > 0 ? raiz.anchoTexto : implicitWidth

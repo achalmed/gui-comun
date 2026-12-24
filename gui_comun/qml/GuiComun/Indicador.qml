@@ -69,7 +69,7 @@ QQC2.AbstractButton {
                 Layout.fillWidth: true
                 text: raiz.rotulo
                 font: Kirigami.Theme.smallFont
-                color: Kirigami.Theme.disabledTextColor
+                color: Diseno.textoTenue
                 wrapMode: Text.WordWrap           // el rótulo dice qué es la cifra: baja a un segundo renglón antes que cortarse
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -80,7 +80,7 @@ QQC2.AbstractButton {
                 text: raiz.detalleVisible
                 font: Kirigami.Theme.smallFont
                 // en oscuro el color del nivel se aclara hacia el texto, como en EtiquetaNivel
-                color: raiz.nivel === "" ? Kirigami.Theme.disabledTextColor
+                color: raiz.nivel === "" ? Diseno.textoTenue
                      : Diseno.oscuro ? Kirigami.ColorUtils.linearInterpolation(Diseno.colorNivel(raiz.nivel), Kirigami.Theme.textColor, 0.3)
                      : Diseno.colorNivel(raiz.nivel)
                 elide: Text.ElideRight

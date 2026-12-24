@@ -10,6 +10,69 @@ La versión vive en `gui_comun/__init__.py` y en `pyproject.toml`. Las secciones
 
 ## [Unreleased]
 
+## [4.7.0] - 2026-12-24
+
+Lo que los studios pidieron al adoptar 4.6 (tabla «Para promover a gui-comun» de la jornada de modernización). Los
+nombres de antes siguen; lo que cambia de comportamiento por omisión está en Changed.
+
+### Added
+- `BarraMedida`: `color` (gana al nivel), `marca` (un umbral dibujado, de 0 a 1), `anchoTexto` y cifras de ancho fijo.
+  `AnilloProgreso`: `marca`.
+- `Indicador`: `alternable` y `elegida` (fondo de `FondoSeleccion`, `Accessible.checked`), `detalleCorto`,
+  `estrecha`. `TiraIndicadores`: `alEstrechar` (`"renglones"` o `"prioridad"`), `visibles`, `ocultas`, y las claves
+  `detalleCorto`, `prioridad`, `elegida` y `alternable` por indicador.
+- `IconoTenido` y `gui_comun.iconos`: un icono del tema en el color pedido aunque el tema no lo recoloree (se tiñe por
+  su alfa si es de un solo color). `aplicacionStudio.iconos`: `existe`, `simbolico`.
+- `SelectorSegmentado.soloIconos`; una opción sin texto (`OpcionColor`, `SelectorSegmentado`) se anuncia por su
+  `descripcion`.
+- `Diseno.textoTenue` (el texto al 72 %; 4,5:1 o más en claro y en oscuro), `Diseno.contraste`,
+  `Diseno.distanciaTono`, `Diseno.acento`, `Diseno.sobreAcento`; `EstiloSeleccion.acento`, `sobreAcento`,
+  `seConfunden`; `VentanaBase.acentoSeguro`. La regla, en `docs/sistema-de-diseno.md` §6.
+- `PanelNavegacion`: `estado` por fila (color del contador e icono de estado, con `iconoEstado` y `estadoTexto`) y
+  `asignarActual: false` (emite `elegida` sin cambiar `actual`).
+- `VentanaStudio`: `inferiorDisponible` (la vista dice si tiene panel inferior), `detallesAbiertosAlEstrechar`,
+  `estadoExtra`. `BarraEstado.extra`: controles propios junto al resumen.
+- `Tareas.esperar(ms, cancelar=)` devuelve si lo consiguió; `Tareas.vivos()`; `tareas.esperar_todas()`.
+- `Aplicacion.capturar(…, cuando=, plazo_ms=, repintar=, asentar_ms=, al_capturar=)`: espera a una condición, aparta
+  el puntero y repinta la escena antes de la foto. `Aplicacion.repintar()`, `apartar_puntero()`, `sin_pantalla()`.
+- `entorno_de_captura(…, casa=)`: una carpeta de inicio temporal para la captura.
+- `Acciones.en_menus()`, `sin_menu()` y `enMenu(nombre)`.
+- `gui_comun.format`: `ruta_corta`, `sin_casa`, `fecha_corta`, `hace`, `edad_legible`, `dentro_de`, `plazo_legible`,
+  `calendario_legible`, `instante` (la redacción de Waqaychay y Pichay, una sola vez).
+- `EtiquetaRuta` (de LaTeX Studio), `MenuDeRuta` (abrir, mostrar en el gestor de archivos, copiar la ruta),
+  `EtiquetaCampo` (de Huella Studio) y `DatoCampo` (el par rótulo–valor de solo lectura).
+  `Escritorio.rutaCorta(ruta)` y `copiarTexto(texto)`.
+- La página «Rutas, datos y estados» de la galería.
+
+### Changed
+- Con un acento que se confunde con el color negativo (Lliphi Oscuro), el tinte y la marca de la selección, el nivel
+  «activo» de `Diseno` y `BotonPrincipal` usan el color del texto. `VentanaBase.acentoSeguro: false` lo apaga; el
+  bloque lleno «como Dolphin» no cambia.
+- `VentanaStudio` en estrecho: el cajón de detalles arranca cerrado y se cierra al estrechar; `mostrarDetalles` vuelve
+  a su valor al ensanchar, y la preferencia guardada (`detalles`) es la del ancho normal.
+  `detallesAbiertosAlEstrechar: true` da lo de antes.
+- `TiraIndicadores` no pide alto (`Layout.fillHeight: false`) y reparte columnas iguales; el detalle se elide.
+- El texto secundario de `Indicador` (rótulo, detalle sin nivel, icono), `BarraMedida`, `AnilloProgreso` y
+  `ListaDiagnosticos` (archivo y línea) usa `Diseno.textoTenue` en lugar de `disabledTextColor`. `BarraMedida` elide
+  su texto por el principio.
+- `BotonCierre` pinta su propio fondo (sin el marco del botón de herramientas).
+- `Tareas.proceso` y `Errores.desde_proceso` escriben la orden con la carpeta de inicio como «~»; un error lleva
+  `recursoTexto` (lo que se enseña) además de `recurso` (lo que se abre y se copia).
+- `entorno_de_captura` deja `MPLCONFIGDIR` en la caché del usuario y, si la carpeta de inicio cambia, `TEXMFVAR` en
+  la suya (antes, cada captura rehacía el índice de tipografías de matplotlib y la base de fuentes de luaotfload).
+- Los textos de la galería, de una línea.
+
+### Fixed
+- «QThread: Destroyed while thread is still running» al salir: `Tareas.esperar` vuelve a mirar hasta que no quede
+  ningún hilo (antes una vez) y `Aplicacion.ejecutar` la llama tras cerrar, pidiendo cancelar.
+- `BotonCierre` con `text` pintaba el texto bajo la X.
+- `EtiquetaNivel` e `Indicador` dejaban su icono sin el color del nivel con temas de iconos que no recolorean.
+- `OpcionColor` enmascaraba un icono no simbólico y salía un bloque macizo: ahora lo deja como es y lo dice una vez por
+  stderr. `PanelInferior` pide el icono simbólico de la terminal.
+- Una captura sin pantalla salía con el primer menú resaltado (el puntero nace en la esquina) y, con un diálogo
+  abierto, con iconos pintados encima (el renderizador de software repinta solo lo que cambió).
+- `rutas.js` no entraba en el paquete (`package-data` no incluía los `.js` de `GuiComun`).
+
 ## [4.6.0] - 2026-12-24
 
 ### Added

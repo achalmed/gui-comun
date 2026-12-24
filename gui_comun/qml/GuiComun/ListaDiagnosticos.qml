@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import GuiComun.Diseno
 
 QQC2.Control {
     id: raiz
@@ -142,7 +143,7 @@ QQC2.Control {
                             text: (fila.donde ? fila.donde : "") + (fila.model.detalle ? (fila.donde ? " · " : "") + fila.model.detalle : "")
                             elide: Text.ElideMiddle
                             font: Kirigami.Theme.smallFont
-                            color: Kirigami.Theme.disabledTextColor
+                            color: Diseno.textoTenue
                         }
                     }
                     QQC2.Label {

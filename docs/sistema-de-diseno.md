@@ -29,7 +29,7 @@ que se decide algo nuevo.
 
 | capa | qué fija | dónde |
 |---|---|---|
-| color | los roles de `Kirigami.Theme` (texto, tenue, acento, positivo, neutro, negativo); ningún hexadecimal | el esquema del usuario; `Diseno.colorNivel`, `Diseno.fondoNivel` |
+| color | los roles de `Kirigami.Theme` (texto, tenue, acento, positivo, neutro, negativo); ningún hexadecimal | el esquema del usuario; `Diseno.colorNivel`, `Diseno.fondoNivel`, `Diseno.textoTenue`, `Diseno.acento` (§6) |
 | letra | la general, la pequeña y la monoespaciada del sistema; dos tamaños derivados (cifra, titular) | `Kirigami.Theme.*Font`; `Diseno.puntosCifra`, `Diseno.puntosTitular` |
 | espacio | una escala de cinco pasos y tres medidas de página | `Diseno.fino · ajustado · separacion · holgado · seccion`; `margenPagina`, `anchoLectura`, `anchoFormulario` |
 | forma | un radio, dos trazos | `Diseno.radio`, `trazo`, `trazoGrueso` |
@@ -92,9 +92,23 @@ Las referencias visuales del programa de modernización son paneles web. Lo que 
 6. Un nivel («positivo», «neutro», «negativo», «activo») significa lo mismo en toda la familia: bien, atención, mal,
    en curso o elegido.
 
-## 6. Lo que queda abierto
+## 6. Cuando el acento se parece al color de error
 
-- Con Lliphi, el acento es rojo y se parece al color negativo: una medida «activa» y una «crítica» se distinguen por
-  su texto, no por el tono. Si molesta en uso real, `Diseno.colorNivel("activo")` es el único lugar que tocar.
+Un tema puede poner de acento un rojo (Lliphi Oscuro) y entonces lo elegido, lo «activo» y el botón principal se leen
+como un fallo. La regla (4.7):
+
+- Dos colores **se confunden** si los dos tienen color (croma CIELAB de 25 o más) y sus tonos distan menos de 25°.
+  La mide `distanciaTono(a, b)` de `GuiComun/colores.js`; la consultan `Diseno` y `EstiloSeleccion`.
+- Si el acento se confunde con `negativeTextColor`, el tinte y la marca de la selección, el nivel «activo»
+  (`Diseno.colorNivel`, `fondoNivel`) y `BotonPrincipal` usan el color del texto. El nivel «negativo» sigue siendo el
+  único rojo de la ventana.
+- El bloque lleno «como Dolphin» no cambia: ahí el usuario pidió el color de su tema.
+- `VentanaBase.acentoSeguro: false` lo apaga para una aplicación cuyo oficio es enseñar el tema (Lliphi Studio).
+
+El texto secundario que hay que leer usa `Diseno.textoTenue` (el texto al 72 %), que da 4,5:1 o más sobre el fondo en
+claro y en oscuro; `disabledTextColor` queda para lo deshabilitado.
+
+## 7. Lo que queda abierto
+
 - La densidad se ofrece (`Diseno.altoFila`), pero `TablaDatos` aún no la toma de una preferencia común.
 - Arrastrar y soltar entre paneles y la disposición de paneles guardada por aplicación siguen siendo de cada studio.

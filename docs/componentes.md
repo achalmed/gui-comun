@@ -61,6 +61,11 @@ operacionTexto, textoAceptar, icono, destructiva}`), `error(descripcion, causa, 
 
 ### VentanaStudio
 
+4.7: en estrecho el panel de detalles (un cajón) arranca cerrado y se cierra al estrechar; al ensanchar vuelve como
+estaba (`detallesAbiertosAlEstrechar: true` da lo de antes). `inferiorDisponible`: la vista dice si tiene panel
+inferior (`inferiorVisible`; la orden `ventana.inferior` se deshabilita). `estadoExtra`: controles propios en la barra
+de estado.
+
 3.0: una distribución sobre `VentanaBase` (la de Dolphin y Kate), con la misma API que en 2.x. Barra de herramientas
 con `acciones.barra`, `herramientasExtra` (p. ej. un `Kirigami.SearchField`), los conmutadores de los tres paneles y el
 menú completo; `SplitView` vertical (espacio de trabajo · panel inferior) con otro horizontal (navegación · centro ·
@@ -85,6 +90,10 @@ La ventana atiende `ventana.navegacion`, `ventana.detalles` y `ventana.inferior`
 `Acciones.estandar()`); el studio puede escucharlas también.
 
 ### PanelNavegacion
+
+4.7: por fila, `estado` (`"positivo" | "neutro" | "negativo" | "activo"`: el color del contador y un icono de estado,
+`iconoEstado` para cambiarlo, `estadoTexto` para el lector de pantalla); `nivel` sigue siendo la sangría.
+`asignarActual: false` emite `elegida(nombre)` sin cambiar `actual` (el studio decide si se cambia de vista).
 
 `secciones: [{titulo, filas: [{nombre, texto, icono, contador, nivel, ancestros, plegable}]}]`, `actual` (nombre),
 `plegado` (solo iconos), `anchoPreferido` (13 unidades) · `anchoMinimo` (9). Señal `elegida(nombre)`.
@@ -148,6 +157,8 @@ funciones `mostrarSalida()`, `mostrarRegistro()`, `mostrarExtra(i)`.
 
 ### BarraEstado
 
+4.7: `extra` (los controles que el studio declare, a la derecha del resumen; `conExtra`).
+
 `resumen`, `contexto`, `tareas` (muestra nombre · elemento, barra de progreso y cancelar mientras hay tarea);
 señal `progresoPulsado()` (la ventana abre el panel inferior). 4.1: `mensajes` (por omisión, los de su ventana,
 `ApplicationWindow.window.mensajes`) y `pista` (la de esos mensajes), que ocupa el lugar del contexto mientras dura;
@@ -199,6 +210,8 @@ El diálogo de KDE pregunta antes de sobrescribir. `rutas.js` (en el módulo, `i
 convierte: `deUrl`, `aUrl`, `carpetaDe`, `nombreDe`, `filtros(lista, conTodos)`, `lista(urls)`.
 
 ### TarjetaError · DialogoError (3.0)
+
+4.7: el recurso se enseña con la carpeta de inicio como «~» (`recursoTexto`); se abre y se copia la ruta entera.
 
 `TarjetaError`: un error presentable — `error` (`{descripcion, causa, recurso, accion, detalle, nivel}`, el mapa de
 `Errores`; cada parte también suelta), el icono del nivel (`error` · `aviso` · `informacion`), la descripción como
@@ -363,6 +376,8 @@ derivados si el tema no los trae), e `indice(i)` da categorías sin significado 
 
 ### EtiquetaNivel (3.1)
 
+4.7: el icono toma el color del nivel también con temas de iconos que no recolorean (`IconoTenido`).
+
 Una etiqueta redondeada con el color semántico de `nivel` (`positivo`, `neutro`, `negativo`, `activo`, `inactivo`) y un
 `icono` opcional: «instalado», «conflicto», «local».
 
@@ -378,6 +393,11 @@ línea es el suyo o el de la primera de `reglas` (`[{contiene, nivel}]`) que apa
 "negativo"}].concat(reglasComunes)`. `nivelDe(linea)`, `colorDe(nivel)`, `cuantas`, `vista` (la `ListView`).
 
 ### Piezas del acabado (4.2): BarraFlotante · GrupoOpciones · OpcionColor · SelectorSegmentado · BotonCierre · BotonPrincipal
+
+4.7: una opción sin texto se anuncia por su `descripcion`; `SelectorSegmentado.soloIconos`; `OpcionColor` no
+enmascara un icono que no es simbólico y lo dice una vez por stderr (`iconoSimbolico`). `BotonCierre` con `text` ya
+no pinta el texto bajo la X (el texto es su nombre accesible y su ayuda). `BotonPrincipal` usa el color del texto
+cuando el acento se confunde con el negativo (`neutro`).
 
 El lenguaje visual común desde la barra de la selección de Ñawinchay (`nawinchay/docs/figuras/nawinchay-barra-anotar*.png`):
 opciones reconocibles como botones, con estado al pasar, al elegir y con el foco; grupos en contenedores, no solo
@@ -412,6 +432,10 @@ marco (`background: FondoVentana {}`), nunca en una zona de lectura.
 
 ### EstiloSeleccion (4.4, singleton)
 
+4.7: `acento(tono)` y `sobreAcento(tono, sobre, fondo)`: el tono del tinte y de la marca, que pasa al color del texto
+cuando el acento se confunde con el negativo (`seConfunden(a, b)`, `distanciaTono(a, b)`; `negativo` y `neutro` los
+pone `VentanaBase`, y `VentanaBase.acentoSeguro: false` lo apaga). El bloque lleno «como Dolphin» no cambia.
+
 Cómo se marca lo elegido: con el esquema predeterminado, el tinte del acento con su marca (4.2); con «como Dolphin»
 (`aplicacionStudio.esquemas.seleccionLlena`), un bloque lleno como el de Dolphin, sin marca y con el texto resaltado.
 `llena`, `conMarca`, `alfa`; `fondo(base, acento, tinte)`, `texto(normal, resaltado)`. Para las filas propias de un
@@ -431,6 +455,11 @@ Espacio: `fino`, `ajustado`, `separacion`, `holgado`, `seccion`, `margenPagina`,
 Letra: `puntosCifra`, `puntosTitular`. Niveles: `colorNivel(nivel)`, `fondoNivel(nivel)`,
 `nivelDeMedida(fraccion, aviso, critico)`, `oscuro`. El criterio está en `sistema-de-diseno.md`.
 
+4.7: `textoTenue` (el texto al 72 %, `alfaTenue`: contraste de 4,5:1 o más en claro y en oscuro; para un texto
+secundario que hay que poder leer, donde `disabledTextColor` no llega), `contraste(a, b, fondo)`,
+`distanciaTono(a, b)`. `acento` y `sobreAcento`: el acento del tema o, si se confunde con el color negativo, el del
+texto (`acentoConfuso`; `evitarConfusion: false` lo apaga); `colorNivel("activo")` y `fondoNivel("activo")` lo usan.
+
 ### Indicador · TiraIndicadores · TrazoTendencia (4.6)
 
 Las cifras de una página sin tarjetas. `Indicador`: `valor`, `rotulo`, `detalle`, `nivel` (el color del detalle),
@@ -438,11 +467,41 @@ Las cifras de una página sin tarjetas. `Indicador`: `valor`, `rotulo`, `detalle
 (`[{clave, valor, rotulo, detalle?, nivel?, tendencia?, icono?, interactiva?, ayuda?}]`), `anchoMinimo`; señal
 `pulsado(clave)`; baja de renglón cuando no caben. `TrazoTendencia`: `valores`, `nivel`, `relleno`, `descripcion`.
 
+4.7: `Indicador.alternable` y `elegida` (un filtro que se queda puesto: fondo de `FondoSeleccion`,
+`Accessible.checked`), `detalleCorto` y `estrecha` (con poco ancho el detalle pasa al corto o se elide); su icono se
+tiñe con `IconoTenido`. `TiraIndicadores` ya no pide alto (`Layout.fillHeight: false`), reparte columnas iguales y
+acepta `detalleCorto`, `prioridad`, `elegida` y `alternable` por indicador; `alEstrechar`: `"renglones"` (baja de
+renglón) o `"prioridad"` (deja las de mayor prioridad; `visibles`, `ocultas`).
+
 ### BarraMedida · AnilloProgreso (4.6)
 
 Cuánto de un todo. Ambos: `valor` (0 a 1), `nivel` (fijo) o `aviso` y `critico` (umbrales: cambia solo a «neutro» y a
 «negativo»), `texto`; de lectura, `fraccion` y `nivelEfectivo`. `BarraMedida` además `descripcion`; `AnilloProgreso`,
 `rotulo`, `grosor`, `lado`, `textoCentro`. No son el progreso de una tarea (eso es la barra de estado).
+
+4.7: `marca` (0 a 1) dibuja un umbral en ambos y se dice en el nombre accesible. `BarraMedida.color` (el de una
+categoría) gana al nivel; `anchoTexto` reserva el ancho del texto para que las barras de una lista acaben en la misma
+columna; las cifras son de ancho fijo (`tnum`).
+
+### IconoTenido (4.7)
+
+`IconoTenido { source; color }`: un icono del tema en el color pedido aunque el tema no lo recoloree. Si el icono es
+de un solo color se tiñe por su alfa (`image://gui-comun-icono/<nombre>?<color>`, de `gui_comun.iconos`); si tiene
+varios, se deja como es (`propio`). Lo usan `EtiquetaNivel`, `Indicador` y `PanelNavegacion`.
+
+### EtiquetaRuta · MenuDeRuta (4.7)
+
+`EtiquetaRuta { ruta; prefijo }`: una ruta en una línea, con la carpeta de inicio como «~» (`corta`), cortada por el
+principio si no cabe y entera en la ayuda y en el nombre accesible. `MenuDeRuta { ruta; carpeta; escritorio }`: abrir
+con su aplicación (o la carpeta), mostrar en el gestor de archivos y copiar la ruta; `abrirEn(ruta, carpeta)`,
+`abrir()`, `mostrar()`, `copiar()`, señal `copiada(ruta)`; las órdenes que se declaren dentro van al final. No se
+llama `MenuRuta`: así se llaman las copias de Pichay y Filesystem, con otras propiedades.
+
+### EtiquetaCampo · DatoCampo (4.7)
+
+Fichas de solo lectura. `EtiquetaCampo`: el nombre de un dato, tenue y alineado arriba, para la primera columna de un
+`GridLayout`. `DatoCampo { rotulo; valor; vacio; anchoRotulo }`: el par completo, con el rótulo de ancho fijo; los
+hijos van bajo el valor. `PaginaFormulario` es para lo que se edita.
 
 ### Pista con acción (4.6)
 
@@ -452,6 +511,9 @@ de la pista durante `duracionPistaConAccion` (12 s). `accionPista`, `ejecutarAcc
 ![La página de indicadores y medidas](figuras/galeria-indicadores-claro.png)
 
 ### MenuAcciones · BotonAccion
+
+4.7: `Acciones.en_menus()` (los nombres que están en algún menú), `sin_menu()` y `enMenu(nombre)` desde QML;
+`marcar(nombre, valor)` es un `Slot`.
 4.5: los submenús se construyen al abrirse; sus atajos funcionan desde el arranque.
 
 4.2: `BotonAccion` marcable se ve con un tinte del acento y su borde (con su propio icono y texto); `plano: false`, con borde fuera de una barra.
@@ -464,15 +526,17 @@ de la pista durante `duracionPistaConAccion` (12 s). `accionPista`, `ejecutarAcc
 
 | módulo | API |
 |---|---|
-| `nucleo.Aplicacion(app_id, nombre, version=, organizacion=, idioma="es", nombre_ajustes=)` | 3.0: una `QApplication` (el diálogo de archivos de KDE). `.exponer(nombre, objeto)` (también `studio.<nombre>`), `.cargar(qml)`, `.ejecutar(qml, humo=False)`, `.ventana()`, `.capturar(png, espera_ms)`, `.cerrar()`, `.traducciones`, `.mensaje_de_fallo()`; 3.0: `.errores`, `.escritorio` (expuestos con esos nombres), `.error(descripcion, causa, recurso, accion, detalle, nivel)`; `aplicacionStudio` en QML (appId, nombre, version, binding, versionGuiComun, versionQt; 3.0: errores, escritorio) |
+| `nucleo.Aplicacion(app_id, nombre, version=, organizacion=, idioma="es", nombre_ajustes=)` | 3.0: una `QApplication` (el diálogo de archivos de KDE). `.exponer(nombre, objeto)` (también `studio.<nombre>`), `.cargar(qml)`, `.ejecutar(qml, humo=False)` (4.7: al salir espera los hilos de las tareas, `espera_al_salir_ms`), `.ventana()`, `.capturar(png, espera_ms, salir=, cuando=, plazo_ms=, repintar=, asentar_ms=, al_capturar=)` (4.7: `cuando` es una condición que se espera hasta `plazo_ms`; aparta el puntero y repinta la escena antes de la foto), 4.7: `.repintar()`, `.apartar_puntero()`, `.sin_pantalla()`, `.iconos`, `.cerrar()`, `.traducciones`, `.mensaje_de_fallo()`; 3.0: `.errores`, `.escritorio` (expuestos con esos nombres), `.error(descripcion, causa, recurso, accion, detalle, nivel)`; `aplicacionStudio` en QML (appId, nombre, version, binding, versionGuiComun, versionQt; 3.0: errores, escritorio) |
 | `esquemas` (4.4) | `opciones(nombres_app, entorno=)` → [{id, nombre}] (`""` predeterminado, `"kvantum"` como Dolphin, los instalados); `esquema_kvantum(nombres_app, entorno=, destino=)` → la ruta del `.colors` generado (en `$XDG_CACHE_HOME/gui-comun/esquemas/`) o None; `ruta_de(eleccion, …)`, `esquemas_instalados()`, `esquema_del_sistema()`, `paleta_de(ruta)`; `Esquemas(app, nombres_app, organizacion)`, expuesto como `aplicacionStudio.esquemas`: `actual`, `opciones`, `seleccionLlena`, `alfaSeleccion`, `ruta`, `elegir(id)` (guarda `ventana/esquema` y aplica al momento), `registrar_acciones(acciones)`; `predeterminado()` |
 | `translucidez` (4.3) | `decidir(nombres_app, preferida=, entorno=)` → `Decision(posible, activa, opacidad, motivo, tema)` (Python puro: `widgetStyle` de la cascada de `kdeglobals` o `QT_STYLE_OVERRIDE`, el tema de `kvantum.kvconfig` con `[Applications]` y la variante `…Dark` de `kvantum-dark`, `translucent_windows`, `blurring`, `reduce_window_opacity`, `opaque=`; opaca sin pantalla o con `GUI_COMUN_TRANSLUCIDA=0`); `preparar_superficie(app_creada)` (canal alfa); `DesenfoqueKWin(cargar=)`: `disponible()` (`KWindowEffects::isEffectAvailable(BlurBehind)`), `aplicar(ventana, activo)` (`enableBlurBehind` por ctypes, región vacía = toda la ventana; sin efecto no llama a nada); `Translucidez(decision, organizacion, desenfoque=, preferida=)`, expuesto como `aplicacionStudio.translucidez`: `activa`, `posible`, `opacidad`, `motivo`, `preferida`, `preferir(bool)`; `leer_preferencia`/`guardar_preferencia` (`ventana/translucida` en `<organización>/gui-comun.conf`); sueltas `leer_ini`, `estilo_de_programas`, `tema_kvantum`, `ruta_tema`, `leer_tema` |
 | `notificaciones.Notificador(app_id, nombre, icono=)` (4.1) | expuesto como `notificador`: `disponible`, `notificar(texto, tipo)` → `bool` (por `notify-send`; información y éxito transitorios, cada uno reemplaza al anterior); `notificarConAcciones(texto, tipo, [{clave, texto}])` → id (0 sin escritorio), señales `accionElegida(id, clave)` y `notificacionCerrada(id)`, `enviado(texto, tipo)`; suelta `orden(texto, tipo, nombre, app_id, icono=, reemplazar=, acciones=)` |
-| `escritorio.Escritorio(errores, lanzar=, abrir_url=, buscar=)` (3.0) | `abrirConAplicacion(ruta)` (también una dirección web), `mostrarEnDolphin(ruta)`, `abrirCarpeta(ruta)` → `bool` (falso y error presentado si no existe o no arranca); `rutaDeUrl(url)`, `urlDeRuta(ruta)`, `existe(ruta)`, `hayDolphin`; `ruta_local(texto)` |
-| `errores.Errores(consola)` (3.0) | `.presentar(descripcion, causa=, recurso=, accion=, detalle=, nivel=)` → dict; `presentarTexto(5 textos)` y `presentarMapa({...})` desde QML; `.desde_excepcion(exc, descripcion, recurso=, accion=)`; `.desde_proceso(descripcion, argv, codigo, salida)`; la cola: `actual`, `cuantos`, `omitidos` (más de 20 seguidos), `descartar()`, `limpiar()`, `pendientes()`; señales `presentado(mapa)`, `cambiado`. `explicar(exc)` y `explicar_codigo(codigo, salida)` → (causa, acción); `predeterminado()` (el de la aplicación) |
-| `acciones.Acciones` | `.registrar(nombre, texto, icono, atajo, grupo, habilitada=, marcable=, marcada=, descripcion=, al_disparar=, operacion=, consecuencias=, confirmar=)` → `Accion` (3.0: `operacion` ∈ `OPERACIONES`; instalación, publicación y eliminación exigen `consecuencias` y siempre confirman); `.estandar(nombre_app, paneles=True, atajos=None)`; 3.0: `.fijar_atajo(nombre, atajo)`, `.conflictos()`, `.peticion(nombre)`, `.confirmar(nombre)`, señal `confirmacionPedida(mapa)`; `.definir_menus([...])`; `.definir_barra([...])`; `.anadir_fuente(fn)`; `.accion(nombre)`, `.existe`, `.ejecutar`, `.habilitar`, `.marcar`, `.buscar(texto)`; señal `disparada(nombre, marcada)`; es modelo de lista |
+| `escritorio.Escritorio(errores, lanzar=, abrir_url=, buscar=)` (3.0) | `abrirConAplicacion(ruta)` (también una dirección web), `mostrarEnDolphin(ruta)`, `abrirCarpeta(ruta)` → `bool` (falso y error presentado si no existe o no arranca); `rutaDeUrl(url)`, `urlDeRuta(ruta)`, `existe(ruta)`, `hayDolphin`; `ruta_local(texto)`; 4.7: `rutaCorta(ruta)`, `copiarTexto(texto)` |
+| `errores.Errores(consola)` (3.0) | `.presentar(descripcion, causa=, recurso=, accion=, detalle=, nivel=)` → dict (4.7: con `recursoTexto`, el recurso con «~»; la orden de `desde_proceso`, también); `presentarTexto(5 textos)` y `presentarMapa({...})` desde QML; `.desde_excepcion(exc, descripcion, recurso=, accion=)`; `.desde_proceso(descripcion, argv, codigo, salida)`; la cola: `actual`, `cuantos`, `omitidos` (más de 20 seguidos), `descartar()`, `limpiar()`, `pendientes()`; señales `presentado(mapa)`, `cambiado`. `explicar(exc)` y `explicar_codigo(codigo, salida)` → (causa, acción); `predeterminado()` (el de la aplicación) |
+| `acciones.Acciones` | `.registrar(nombre, texto, icono, atajo, grupo, habilitada=, marcable=, marcada=, descripcion=, al_disparar=, operacion=, consecuencias=, confirmar=)` → `Accion` (3.0: `operacion` ∈ `OPERACIONES`; instalación, publicación y eliminación exigen `consecuencias` y siempre confirman); `.estandar(nombre_app, paneles=True, atajos=None)`; 3.0: `.fijar_atajo(nombre, atajo)`, `.conflictos()`, `.peticion(nombre)`, `.confirmar(nombre)`, señal `confirmacionPedida(mapa)`; `.definir_menus([...])`; `.definir_barra([...])`; `.anadir_fuente(fn)`; `.accion(nombre)`, `.existe`, `.ejecutar`, `.habilitar`, `.marcar`, `.buscar(texto)`; 4.7: `.en_menus()`, `.sin_menu()`, `.enMenu(nombre)`; señal `disparada(nombre, marcada)`; es modelo de lista |
 | `acciones.Accion` | propiedades `nombre`, `texto`, `textoPlano`, `icono`, `atajo`, `atajoTexto`, `grupo`, `habilitada`, `marcable`, `marcada`, `visible`, `descripcion`; 3.0: `operacion`, `operacionTexto`, `requiereConfirmacion`, `consecuencias`; `.conectar(fn)`, `.disparar()` (si confirma, solo pide), `.confirmar()`, `.fijar_atajo(a)`; señales `disparada(marcada)`, `confirmacionPedida`, `atajoCambiado` |
-| `tareas.Tareas(consola, errores=)` | 3.0 en `.funcion` y `.proceso`: `operacion=`, `verificar=` (`f(valor)` → `bool` o `(bool, texto)`, tras el éxito), `error=` (`False` o un dict que redacta); al fallar presenta un error; propiedades `operacion`, `operacionTexto`; señales `verificada(nombre, ok, detalle)`, `resultado(mapa)`; cancelar termina en `("warn", "cancelada")`. `.funcion(nombre, fn, *args, al_terminar=, al_fallar=, **kw)`, `.proceso(nombre, argv, cwd=, al_terminar=, progreso_de=, entrada=, entorno=)` (el proceso en su propio grupo; 2.3: `progreso_de(texto)` → `(porcentaje, elemento)` o `None` por cada línea de la salida; 2.5: `entrada`, el texto que se escribe en su entrada estándar y se cierra, sin ella cerrada; `entorno`, variables añadidas), `.cancelar()` (a la función, su `cancel_cb`; al proceso, `SIGTERM` al grupo entero); `activa`, `nombre`, `progreso`, `elemento`, `cuantas`; señales `iniciada`, `cambiada`, `linea`, `terminada(nivel, nombre, detalle)` |
+| `tareas.Tareas(consola, errores=)` | 3.0 en `.funcion` y `.proceso`: `operacion=`, `verificar=` (`f(valor)` → `bool` o `(bool, texto)`, tras el éxito), `error=` (`False` o un dict que redacta); al fallar presenta un error; propiedades `operacion`, `operacionTexto`; señales `verificada(nombre, ok, detalle)`, `resultado(mapa)`; cancelar termina en `("warn", "cancelada")`. `.funcion(nombre, fn, *args, al_terminar=, al_fallar=, **kw)`, `.proceso(nombre, argv, cwd=, al_terminar=, progreso_de=, entrada=, entorno=)` (el proceso en su propio grupo; 2.3: `progreso_de(texto)` → `(porcentaje, elemento)` o `None` por cada línea de la salida; 2.5: `entrada`, el texto que se escribe en su entrada estándar y se cierra, sin ella cerrada; `entorno`, variables añadidas), `.cancelar()` (a la función, su `cancel_cb`; al proceso, `SIGTERM` al grupo entero); `activa`, `nombre`, `progreso`, `elemento`, `cuantas`; señales `iniciada`, `cambiada`, `linea`, `terminada(nivel, nombre, detalle)`. 4.7: `.esperar(ms, cancelar=False)` → `bool`, espera hasta que no quede ningún hilo corriendo (también los que nacen mientras espera); `.vivos()`; suelta `esperar_todas(ms, cancelar=)`; la orden de `.proceso` se escribe con la carpeta de inicio como «~» |
+| `format` | `format_size`, `format_duration`, `timestamp`, `stamp_for_filename`; 4.7: `ruta_corta(ruta)`, `sin_casa(texto)`, `fecha_corta(cuando)` («lun 8 dic, 05:00»), `hace(cuando)` y `edad_legible(horas)` («hace 3 h», «hace 2 d»), `dentro_de(cuando)` («en 3 h»), `plazo_legible(horas)`, `calendario_legible(on_calendar)`, `instante(cuando)` |
+| `iconos` (4.7) | `Iconos` (`aplicacionStudio.iconos`): `existe(nombre)`, `simbolico(nombre)`, `avisar(componente, nombre)`; `ProveedorIconos` (`image://gui-comun-icono/<nombre>?<color>`); sueltas `imagen`, `de_un_color`, `es_simbolico`, `tenir` |
 | `consola.Consola` | `.salida`, `.registro` (`ModeloConsola`: `escribir`, `limpiar`, `texto`, `textoConHora`, `lineas`), `.escribir(texto, nivel)`, `.registrar(nivel, texto)`, `.log(nivel, texto)`; señal `escrita` (una por escritura). `textoCambiado` se agrupa: al instante la primera vez y, en una ráfaga, a lo sumo una cada `INTERVALO_MS` (100 ms, o cuatro veces lo que tardó en pintarse el anterior, hasta 2 s), con una última al final; `limpiar` avisa enseguida |
 | `modelos.ModeloLista(roles, filas)` | `.poner`, `.anadir`, `.quitar`, `.actualizar`, `.fila(i)`, `.todas()` (3.1: también desde QML), `filas` |
 | `modelos.ModeloFiltrado(origen)` | `.ordenar(columna, descendente)`, `.filtrar(texto)`, `.aceptar_con(criterio)`, `.filaOrigen`, `.filaVisible`, `filas`, `columnaOrden`, `descendente` |
@@ -480,6 +544,7 @@ de la pista durante `duracionPistaConAccion` (12 s). `accionPista`, `ejecutarAcc
 | `modelos.ModeloArbol(columnas, raices)` (2.1) | nodos de dict: `valores` (uno por columna), `nivel`, `icono` (texto o {columna: icono}), `habilitado`, `hijos` (lista o función `f(nodo)` que se consulta al expandir) y lo propio; `.poner`, `.recargar(indice)`, `.datos(indice)`, `.ruta(indice)`, `.todas(indice)`, `filas`; 3.1: `.ordenar(columna, descendente)` (cada nivel; `grupo` va primero, p. ej. carpetas antes que archivos; `orden`, una lista por columna, da el valor crudo), `columnaOrden`, `descendente` |
 | `i18n.instalar(motor, idioma)` | el objeto de contexto con `i18n`, `i18nc`, `i18nd`, `i18ndc`, `i18np`, `i18ncp`, `i18ndp`, `i18ndcp` y las `xi18n*` (gettext sobre `/usr/share/locale`) |
 | `qt` | `BINDING`, los nombres de QtCore/QtGui/QtQml con la API de PySide6, `cast`, `rol`, `roles`, `version_qt` |
+| `galeria.captura.entorno_de_captura(carpeta, esquema=, sin_pantalla=, graficos=, base=, casa=)` (4.6) | el entorno aislado de un `capturar.py`; 4.7: `casa` (una carpeta de inicio temporal), y `MPLCONFIGDIR` y `TEXMFVAR` se quedan en las cachés del usuario (`casa_del_usuario()`, `cache_del_usuario()`, `texmfvar_del_usuario()`) |
 | `galeria.esquema.entorno_con_esquema(colors)` | el entorno de un proceso con otro esquema de color de KDE (kdeglobals temporal); 3.1: y el tema de Kvantum del mismo nombre si existe (con `QApplication` los controles los pinta Kvantum); 4.1: con Kvantum, `widgetStyle` = `kvantum-dark` o `kvantum` según el esquema (`kvantum_a_juego(colors, config)`, `es_oscuro(colors)`) |
 | `galeria.vivo` (4.1) | la prueba del cambio de esquema en vivo, aislada: `correr_en_bus_propio(orden, env, carpeta)` (bajo `dbus-run-session`, entorno marcado con `MARCA`; al acabar detiene los servicios huérfanos del bus, como `xdg-desktop-portal-kde` y `ksecretd`, por PID y solo los de esa marca); `huerfanos(carpeta)`, `detener_huerfanos(carpeta, simular=)`; dentro del hijo, `en_bus_propio()` y `aplicar_esquema_en_vivo(colors)` (kdeglobals temporal, Kvantum a juego y `notifyChange` solo en el bus propio; falso en el de la sesión o sobre `config_real()`, la de la cuenta del usuario aunque `$HOME` sea una casa falsa) |
 | `diferencias` (3.1) | `analizar(texto_diff)` y `comparar(antes, despues, ruta=, izquierda=, derecha=)` → `{cabecera, trozos, filas, anadidas, quitadas, binario, vacia, recortado}` para `VistaComparacion`; `parche_de_trozo(d, i)` y `parche_de_lineas(d, filas, inverso=False)` para `git apply --cached [--recount] [-R]` |

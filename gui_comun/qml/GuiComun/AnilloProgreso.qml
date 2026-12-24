@@ -81,7 +81,7 @@ Item {
             text: raiz.rotulo
             horizontalAlignment: Text.AlignHCenter
             font: Kirigami.Theme.smallFont
-            color: Kirigami.Theme.disabledTextColor
+            color: Diseno.textoTenue
             elide: Text.ElideRight
         }
     }
