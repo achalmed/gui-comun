@@ -33,6 +33,6 @@ Rectangle {
         width: Kirigami.Units.smallSpacing * 0.75
         height: Math.max(Kirigami.Units.smallSpacing * 2, parent.height - Kirigami.Units.smallSpacing * 2.5)
         radius: width / 2
-        color: Kirigami.Theme.highlightColor
+        color: EstiloSeleccion.acento(Kirigami.Theme.highlightColor)
     }
 }

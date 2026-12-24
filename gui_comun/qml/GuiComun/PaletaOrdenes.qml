@@ -115,7 +115,7 @@ QQC2.Popup {
                         width: Kirigami.Units.smallSpacing * 0.75
                         height: parent.height - Kirigami.Units.smallSpacing * 2.5
                         radius: width / 2
-                        color: Kirigami.Theme.highlightColor
+                        color: EstiloSeleccion.acento(Kirigami.Theme.highlightColor)
                     }
                 }
                 onClicked: { lista.currentIndex = index; paleta.ejecutarActual() }

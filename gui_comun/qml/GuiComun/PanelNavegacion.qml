@@ -131,7 +131,7 @@ QQC2.Control {
                                     width: Kirigami.Units.smallSpacing * 0.75
                                     height: parent.height - Kirigami.Units.smallSpacing * 2.5
                                     radius: width / 2
-                                    color: Kirigami.Theme.highlightColor
+                                    color: EstiloSeleccion.acento(Kirigami.Theme.highlightColor)
                                 }
                             }
                             Accessible.name: modelData.texto + (modelData.contador !== undefined ? ", " + modelData.contador : "")

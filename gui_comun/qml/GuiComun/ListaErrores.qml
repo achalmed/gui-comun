@@ -72,7 +72,7 @@ ColumnLayout {
                     anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: Kirigami.Units.smallSpacing; leftMargin: Kirigami.Units.smallSpacing / 2 }
                     width: Kirigami.Units.smallSpacing * 0.75
                     radius: width / 2
-                    color: Kirigami.Theme.highlightColor
+                    color: EstiloSeleccion.acento(Kirigami.Theme.highlightColor)
                 }
             }
             onClicked: { lista.currentIndex = index; raiz.elegido(index) }

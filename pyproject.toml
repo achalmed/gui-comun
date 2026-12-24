@@ -24,4 +24,4 @@ Repositorio = "https://github.com/achalmed/gui-comun"
 packages = ["gui_comun", "gui_comun.workers", "gui_comun.galeria"]
 
 [tool.setuptools.package-data]
-gui_comun = ["qml/GuiComun/*.qml", "qml/GuiComun/qmldir", "qml/GuiComun/Diseno/*.qml", "qml/GuiComun/Diseno/qmldir", "galeria/qml/*.qml"]
+gui_comun = ["qml/GuiComun/*.qml", "qml/GuiComun/*.js", "qml/GuiComun/qmldir", "qml/GuiComun/Diseno/*.qml", "qml/GuiComun/Diseno/qmldir", "galeria/qml/*.qml"]

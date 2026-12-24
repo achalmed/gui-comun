@@ -25,6 +25,7 @@ import QtQuick.Templates as T
 import Qt.labs.platform as Labs
 import QtCore
 import org.kde.kirigami as Kirigami
+import GuiComun.Diseno
 
 Kirigami.AbstractApplicationWindow {
     id: ventana
@@ -42,6 +43,9 @@ Kirigami.AbstractApplicationWindow {
     property string claveAjustes: "ventana"
     property bool conMenu: true                        // la barra de menú visible
     property bool notificarTareas: true                // éxito y verificación de las tareas que declaran su operación
+    // 4.7: si el acento del tema se confunde con el color de los errores, lo elegido y los botones principales usan
+    // el del texto (EstiloSeleccion, Diseno.acento); false: siempre el acento del tema
+    property bool acentoSeguro: true
     property var mensajes: mensajesBase                // VentanaStudio pone los suyos en la columna central
     readonly property alias paleta: paleta
     readonly property alias confirmacion: confirmacion
@@ -143,6 +147,10 @@ Kirigami.AbstractApplicationWindow {
     }
     function notificar(texto, tipo, accionesMensaje) { ventana.mensajes.mostrar(texto, tipo || "informacion", accionesMensaje || []) }
     function existe(nombre) { return acciones ? acciones.existe(nombre) : false }
+
+    Binding { target: EstiloSeleccion; property: "negativo"; value: ventana.acentoSeguro ? Kirigami.Theme.negativeTextColor : "transparent" }
+    Binding { target: EstiloSeleccion; property: "neutro"; value: Kirigami.Theme.textColor }
+    Binding { target: Diseno; property: "evitarConfusion"; value: ventana.acentoSeguro }
 
     Settings {
         id: geometria

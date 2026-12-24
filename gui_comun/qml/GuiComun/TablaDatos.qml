@@ -441,7 +441,7 @@ QQC2.Control {
                     width: Kirigami.Units.smallSpacing * 0.75
                     radius: width / 2
                     z: 1
-                    color: Kirigami.Theme.highlightColor
+                    color: EstiloSeleccion.acento(Kirigami.Theme.highlightColor)
                 }
                 Rectangle {   // 4.1: el nivel de la fila en su borde izquierdo (`nivelesBorde`)
                     objectName: "bordeNivel"
