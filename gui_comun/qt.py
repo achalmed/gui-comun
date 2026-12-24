@@ -25,7 +25,7 @@ if BINDING == "PySide6":
         QSortFilterProxyModel, QStandardPaths, Qt, QThread, QTimer, QTranslator, QUrl, Signal, Slot, Property,
         QItemSelectionModel, QMetaObject,
     )
-    from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon, QImage, QImageReader, QKeySequence, QFontDatabase, QTextCursor, QTransform  # noqa: F401
+    from PySide6.QtGui import QColor, QCursor, QPainter, QDesktopServices, QGuiApplication, QIcon, QImage, QImageReader, QKeySequence, QFontDatabase, QTextCursor, QTransform  # noqa: F401
     try:   # 3.0: solo la clase de la aplicación (ver nucleo.py: el diálogo de archivos de KDE la necesita); ningún widget
         from PySide6.QtWidgets import QApplication  # noqa: F401
     except ImportError:   # pragma: no cover
@@ -51,7 +51,7 @@ else:
         QSortFilterProxyModel, QStandardPaths, Qt, QThread, QTimer, QTranslator, QUrl, QItemSelectionModel, QMetaObject,
     )
     from PyQt6.QtCore import pyqtProperty as Property, pyqtSignal as Signal, pyqtSlot as Slot  # noqa: F401
-    from PyQt6.QtGui import QDesktopServices, QGuiApplication, QIcon, QImage, QImageReader, QKeySequence, QFontDatabase, QTextCursor, QTransform  # noqa: F401
+    from PyQt6.QtGui import QColor, QCursor, QPainter, QDesktopServices, QGuiApplication, QIcon, QImage, QImageReader, QKeySequence, QFontDatabase, QTextCursor, QTransform  # noqa: F401
     try:
         from PyQt6.QtWidgets import QApplication  # noqa: F401
     except ImportError:   # pragma: no cover

@@ -41,6 +41,7 @@ from gui_comun import __version__ as _VERSION_GUI_COMUN
 from gui_comun import errores as _errores
 from gui_comun import esquemas as _esquemas
 from gui_comun import i18n
+from gui_comun import iconos as _iconos
 from gui_comun import translucidez as _translucidez
 from gui_comun.escritorio import Escritorio
 from gui_comun.notificaciones import Notificador
@@ -127,6 +128,9 @@ class Aplicacion:
         self.motor = QQmlApplicationEngine()
         self.motor.addImportPath(str(RUTA_QML))
         self.motor.quit.connect(self.app.quit)
+        self.iconos = _iconos.Iconos()                           # 4.7: iconos teñidos sin depender del tema
+        self._proveedor_iconos = _iconos.ProveedorIconos()
+        self.motor.addImageProvider(_iconos.NOMBRE_PROVEEDOR, self._proveedor_iconos)
         self.traduccion = i18n.instalar(self.motor, idioma)      # i18n* de KI18n para el QML de Kirigami Addons
         self.studio = QQmlPropertyMap()                           # todo lo expuesto, también como `studio.<nombre>`
         self.motor.rootContext().setContextProperty("studio", self.studio)
@@ -283,6 +287,12 @@ class DatosStudio(QObject):
         """4.4: el esquema de color de la familia (`gui_comun.esquemas.Esquemas`): `actual`, `opciones`,
         `seleccionLlena`, `alfaSeleccion`, `elegir(id)`."""
         return self._a.esquemas
+
+    @Property(QObject, constant=True)
+    def iconos(self):
+        """4.7: los iconos del tema como máscara (`gui_comun.iconos.Iconos`): `simbolico(nombre)`, `existe(nombre)`;
+        `IconoTenido` pide los suyos a `image://gui-comun-icono/`."""
+        return self._a.iconos
 
     @Slot(str, "QVariantMap", result=str)
     def markdownHtml(self, texto: str, tema: dict) -> str:

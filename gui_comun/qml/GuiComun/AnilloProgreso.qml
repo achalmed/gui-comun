@@ -3,6 +3,7 @@
 // BarraMedida. Con `aviso` y `critico` cambia solo de nivel.
 //     AnilloProgreso { valor: 0.62; rotulo: "leído" }          // 62 % en el centro
 //     AnilloProgreso { valor: 0.91; aviso: 0.8; critico: 0.9; texto: "22 GB"; rotulo: "libres" }
+// 4.7: `marca` (de 0 a 1), un umbral dibujado como un trazo que cruza el anillo: el punto en que el disco avisa.
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Controls as QQC2
@@ -20,6 +21,9 @@ Item {
     property string texto: ""
     property string rotulo: ""
     property real grosor: Math.max(4, Kirigami.Units.smallSpacing * 1.5)
+    // 4.7: un umbral dibujado, de 0 a 1; fuera de ese rango no hay marca
+    property real marca: -1
+    readonly property bool conMarca: marca >= 0 && marca <= 1
     property real lado: Kirigami.Units.gridUnit * 6
     readonly property real fraccion: Math.max(0, Math.min(1, valor))
     readonly property string nivelEfectivo: nivel !== "" ? nivel : Diseno.nivelDeMedida(fraccion, aviso, critico)
@@ -31,7 +35,7 @@ Item {
     implicitWidth: lado
     implicitHeight: lado
     Accessible.role: Accessible.ProgressBar
-    Accessible.name: textoCentro + (rotulo !== "" ? " " + rotulo : "")
+    Accessible.name: textoCentro + (rotulo !== "" ? " " + rotulo : "") + (conMarca ? ", umbral en " + Math.round(marca * 100) + " %" : "")
 
     Shape {
         id: forma
@@ -47,6 +51,16 @@ Item {
             strokeColor: raiz.dibujado > 0 ? Diseno.colorNivel(raiz.nivelEfectivo) : "transparent"
             strokeWidth: raiz.grosor; fillColor: "transparent"; capStyle: ShapePath.RoundCap
             PathAngleArc { centerX: forma.width / 2; centerY: forma.height / 2; radiusX: forma.r; radiusY: forma.r; startAngle: -90; sweepAngle: 360 * raiz.dibujado }
+        }
+        ShapePath {      // 4.7: la marca del umbral, un trazo radial que cruza el anillo
+            id: trazoMarca
+            readonly property real angulo: (raiz.marca * 360 - 90) * Math.PI / 180
+            readonly property real dentro: forma.r - raiz.grosor / 2 - 1
+            readonly property real fuera: forma.r + raiz.grosor / 2
+            strokeColor: raiz.conMarca ? Kirigami.Theme.textColor : "transparent"
+            strokeWidth: Diseno.trazoGrueso; fillColor: "transparent"; capStyle: ShapePath.FlatCap
+            startX: forma.width / 2 + Math.cos(angulo) * dentro; startY: forma.height / 2 + Math.sin(angulo) * dentro
+            PathLine { x: forma.width / 2 + Math.cos(trazoMarca.angulo) * trazoMarca.fuera; y: forma.height / 2 + Math.sin(trazoMarca.angulo) * trazoMarca.fuera }
         }
     }
     Column {

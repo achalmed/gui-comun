@@ -37,14 +37,14 @@ QQC2.Label {
     bottomPadding: Kirigami.Units.smallSpacing / 2
     background: Rectangle { radius: height / 2; color: raiz.colorFondo(raiz.nivel) }
     Accessible.name: text
-    Kirigami.Icon {
+    IconoTenido {             // 4.7: del color del nivel con cualquier tema de iconos (4.2 lo dejaba al tema)
+        objectName: "iconoNivel"
         visible: raiz.icono !== ""
         source: raiz.icono
         color: raiz.color
-        isMask: true          // 4.2: del color del nivel, no a todo color
         x: Kirigami.Units.smallSpacing * 2
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: Kirigami.Units.iconSizes.small
-        implicitHeight: implicitWidth
+        width: Kirigami.Units.iconSizes.small
+        height: width
     }
 }
