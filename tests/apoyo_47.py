@@ -22,6 +22,10 @@ from gui_comun.consola import Consola
 from gui_comun.tareas import Tareas
 from gui_comun.qt import QObject, Slot, QTimer
 app = Aplicacion("gui-comun-prueba", "Prueba", version="0")
+if os.environ.get("GUI_COMUN_TEMA_ICONOS"):
+    from gui_comun.qt import QIcon
+    QIcon.setThemeSearchPaths([os.environ["GUI_COMUN_RUTA_ICONOS"]] + QIcon.themeSearchPaths())
+    QIcon.setThemeName(os.environ["GUI_COMUN_TEMA_ICONOS"])
 resultado = {}
 class Salida(QObject):
     @Slot(str)
@@ -87,7 +91,8 @@ OSCURO_ROJO = dict(fondo=(36, 36, 36), texto=(252, 252, 252), acento=(226, 37, 4
 
 
 def medir(tmp_path: Path, cuerpo: str, medida: str, *, raiz: str = "QQC2.ApplicationWindow", ancho: int = 900, alto: int = 600,
-          espera: int = 300, esquema: Path | None = None, plazo: int = 60, sin_avisos: bool = True) -> dict:
+          espera: int = 300, esquema: Path | None = None, plazo: int = 60, sin_avisos: bool = True,
+          entorno: dict | None = None) -> dict:
     """Carga `cuerpo` dentro de una ventana, espera, corre `medida` (JavaScript que llena `r`) y devuelve `r`.
     Con `esquema`, la ventana se ve con ese `.colors` (el tema de plataforma de KDE, sin tocar el del usuario)."""
     env = entorno_hijo(tmp_path)
@@ -95,6 +100,7 @@ def medir(tmp_path: Path, cuerpo: str, medida: str, *, raiz: str = "QQC2.Applica
         from gui_comun.galeria.captura import entorno_de_captura
         env = entorno_de_captura(tmp_path / "captura", esquema=esquema, base=env)
         env["PRUEBA_TMP"] = str(tmp_path)
+    env.update(entorno or {})
     (tmp_path / "Medir.qml").write_text(PLANTILLA % dict(raiz=raiz, ancho=ancho, alto=alto, cuerpo=cuerpo, espera=espera, medida=medida),
                                        encoding="utf-8")
     r = subprocess.run([PYTHON_SISTEMA, "-c", GUION, str(REPO), str(espera + 8000)], env=env, capture_output=True, text=True, timeout=plazo)

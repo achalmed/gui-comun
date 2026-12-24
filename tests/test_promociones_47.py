@@ -157,3 +157,64 @@ def test_iconos_tenidos(app, tmp_path):
         assert consulta.simbolico("no-existe") and consulta.existe("bloque") and not consulta.existe("no-existe")
     finally:
         QIcon.setThemeSearchPaths(rutas); QIcon.setThemeName(nombre)
+
+
+OPCIONES = """
+    Column {
+        OpcionColor { id: soloIcono; icon.name: "view-list-details"; descripcion: "Anillos"; elegida: true }
+        OpcionColor { id: conTexto; text: "Cita"; descripcion: "Marcar como cita" }
+        SelectorSegmentado {
+            id: selector; soloIconos: true; actual: "a"
+            opciones: [{clave: "a", texto: "Resumen", icono: "view-list-details", contador: 3}, {clave: "b", texto: "Cambios"},
+                       {clave: "c", icono: "view-list-tree", descripcion: "Árbol"}]
+        }
+        BotonCierre { id: cierre; text: "Soltar la selección" }
+        QQC2.ToolButton { id: nativo; icon.name: "list-add"; display: QQC2.AbstractButton.IconOnly }
+    }
+    function opciones() { const o = [], fila = selector.children[0]; for (let i = 0; i < fila.children.length; i++) { const h = fila.children[i]; if (h.elegida !== undefined) o.push(h) }; return o }
+"""
+MEDIDA_OPCIONES = """
+    r.soloIcono = soloIcono.Accessible.name; r.conTexto = conTexto.Accessible.name
+    const o = opciones()
+    r.nombres = o.map(x => x.Accessible.name); r.soloIconos = o.map(x => x.display === QQC2.AbstractButton.IconOnly)
+    r.anchos = o.map(x => x.width)
+    r.fondoPropio = cierre.background.text === undefined; r.cierre = [cierre.width, cierre.height]; r.nativo = [nativo.width, nativo.height]
+    r.nombreCierre = cierre.Accessible.name
+"""
+
+
+@requiere_kirigami
+def test_opciones_solo_con_icono_y_boton_de_cierre(tmp_path):
+    r = medir(tmp_path, OPCIONES, MEDIDA_OPCIONES)
+    # una opción sin texto se anuncia con su descripción; con texto, con su texto
+    assert r["soloIcono"] == "Anillos, elegida" and r["conTexto"] == "Cita"
+    assert r["nombres"] == ["Resumen, 3, elegida", "Cambios", "Árbol"]
+    # soloIconos: las que traen icono quedan en su icono (más estrechas que la que conserva su texto)
+    assert r["soloIconos"] == [True, False, True] and r["anchos"][0] < r["anchos"][1]
+    # el botón de cierre: su fondo ya no es el del estilo (que escribía el texto bajo la X) y mide como un botón de icono
+    assert r["fondoPropio"] and r["nombreCierre"] == "Soltar la selección"
+    assert abs(r["cierre"][0] - r["nativo"][0]) <= 2 and abs(r["cierre"][1] - r["nativo"][1]) <= 2
+
+
+@requiere_kirigami
+def test_opcion_avisa_si_el_icono_no_es_simbolico(tmp_path):
+    """Con un tema de la prueba: un bloque macizo no se enmascara y lo dice por consola; un trazo, sí y en silencio."""
+    tema = tmp_path / "datos" / "icons" / "prueba47"
+    (tema / "32x32" / "actions").mkdir(parents=True)
+    (tema / "index.theme").write_text("[Icon Theme]\nName=prueba47\nInherits=hicolor\nDirectories=32x32/actions\n\n[32x32/actions]\nSize=32\nType=Scalable\nMinSize=8\nMaxSize=256\n", encoding="utf-8")
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect x="%d" y="%d" width="%d" height="%d" fill="#232629"/></svg>'
+    (tema / "32x32" / "actions" / "bloque47.svg").write_text(svg % (1, 1, 30, 30), encoding="utf-8")
+    (tema / "32x32" / "actions" / "trazo47-symbolic.svg").write_text(svg % (6, 14, 20, 4), encoding="utf-8")
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "kdeglobals").write_text("[Icons]\nTheme=prueba47\n", encoding="utf-8")      # con el motor de iconos de KDE
+    cuerpo = """
+    OpcionColor { id: bloque; icon.name: "bloque47"; descripcion: "Laboratorio" }
+    OpcionColor { id: trazo; icon.name: "trazo47-symbolic"; descripcion: "Lista" }
+"""
+    r = medir(tmp_path, cuerpo, 'r.bloque = bloque.iconoSimbolico; r.trazo = trazo.iconoSimbolico; r.existe = aplicacionStudio.iconos.existe("bloque47")',
+              entorno={"XDG_DATA_DIRS": f"{tmp_path / 'datos'}:/usr/share", "GUI_COMUN_TEMA_ICONOS": "prueba47",
+                       "GUI_COMUN_RUTA_ICONOS": str(tmp_path / "datos" / "icons")})
+    if not r["existe"]:
+        pytest.skip("el tema de iconos de la prueba no se pudo activar")
+    assert r["bloque"] is False and r["trazo"] is True
+    assert "bloque47" in r["_stderr"] and "no es simbólico" in r["_stderr"] and "trazo47" not in r["_stderr"]
