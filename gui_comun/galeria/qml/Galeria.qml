@@ -5,6 +5,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.kirigamiaddons.formcard as FormCard
 import GuiComun
+import GuiComun.Diseno
 
 VentanaStudio {
     id: ventana
@@ -44,6 +45,7 @@ VentanaStudio {
         { nombre: "pasos", texto: "Pasos y estados (3.1)", icono: "run-build" },
         { nombre: "cientifico", texto: "GraficoXY (3.1)", icono: "office-chart-line" },
         { nombre: "opciones", texto: "Opciones y barra flotante (4.2)", icono: "tag" },
+        { nombre: "indicadores", texto: "Indicadores y medidas (4.6)", icono: "office-chart-bar" },
         { nombre: "tema", texto: "Tema y unidades", icono: "preferences-desktop-color" }
     ]
     property string paginaActual: paginaInicial || "espacio"
@@ -677,6 +679,58 @@ VentanaStudio {
                         QQC2.ToolButton { text: "Copiar"; icon.name: "edit-copy" }
                     }
                 }
+            }
+        }
+        // 24. Indicadores y medidas (4.6)
+        Pagina {
+            id: paginaIndicadores
+            titulo: "Indicadores y medidas"
+            texto: "Las cifras de una página van en una tira (TiraIndicadores), no en tarjetas: texto alineado, separado por una línea fina, con su variación en el color de su nivel y su tendencia (TrazoTendencia). Una cifra interactiva lleva a donde se explica. BarraMedida dice cuánto de un todo en una celda o junto a un texto y cambia sola de nivel al pasar sus umbrales; AnilloProgreso, una sola proporción por vista. Lo que se acaba de hacer y se puede deshacer se dice en la barra de estado, con su botón."
+            property string ultima: ""
+            TiraIndicadores {
+                Layout.fillWidth: true
+                indicadores: [
+                    { clave: "libros", valor: "1 284", rotulo: "Libros en la biblioteca", detalle: "+12 este mes", nivel: "positivo", tendencia: [3, 4, 4, 6, 5, 8, 9], interactiva: true, ayuda: "Ver los libros añadidos este mes" },
+                    { clave: "fichas", valor: "97", rotulo: "Fichas por verificar", detalle: "−8 desde el lunes", nivel: "positivo", tendencia: [14, 13, 13, 11, 9, 8, 6], interactiva: true },
+                    { clave: "conflictos", valor: "3", rotulo: "Conflictos de sincronización", detalle: "2 nuevos hoy", nivel: "negativo", tendencia: [0, 0, 1, 1, 1, 3], interactiva: true },
+                    { clave: "lectura", valor: "6 h 40 min", rotulo: "Lectura esta semana", detalle: "igual que la anterior" }
+                ]
+                onPulsado: clave => paginaIndicadores.ultima = clave
+            }
+            QQC2.Label {
+                text: paginaIndicadores.ultima === "" ? "Pulsa una cifra (o llega a ella con Tab y pulsa Intro)." : "Elegida: " + paginaIndicadores.ultima
+                color: Kirigami.Theme.disabledTextColor
+                font: Kirigami.Theme.smallFont
+            }
+            Kirigami.Separator { Layout.fillWidth: true }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Diseno.seccion
+                AnilloProgreso { valor: 0.62; rotulo: "leído" }
+                AnilloProgreso { valor: 0.91; aviso: 0.8; critico: 0.9; texto: "22 GB"; rotulo: "libres" }
+                Kirigami.FormLayout {
+                    Layout.fillWidth: true
+                    BarraMedida { Kirigami.FormData.label: "Documentos:"; valor: 0.34; texto: "82 GB"; descripcion: "Documentos" }
+                    BarraMedida { Kirigami.FormData.label: "Cachés:"; valor: 0.84; aviso: 0.8; critico: 0.9; texto: "84 %"; descripcion: "Cachés" }
+                    BarraMedida { Kirigami.FormData.label: "Disco:"; valor: 0.91; aviso: 0.8; critico: 0.9; texto: "91 %"; descripcion: "Disco" }
+                    BarraMedida { Kirigami.FormData.label: "Copia al SSD:"; valor: 1; nivel: "positivo"; texto: "al día"; descripcion: "Copia" }
+                }
+            }
+            Kirigami.Separator { Layout.fillWidth: true }
+            RowLayout {
+                spacing: Diseno.separacion
+                QQC2.Button {
+                    text: "Mover 3 archivos a la papelera"
+                    icon.name: "edit-delete"
+                    onClicked: ventana.mensajes.mostrarPista("3 archivos a la papelera", { texto: "Deshacer", icono: "edit-undo", ejecutar: () => ventana.mensajes.mostrarPista("Devueltos a su carpeta") })
+                }
+                QQC2.Label { text: "La pista y su botón «Deshacer» aparecen en la barra de estado."; color: Kirigami.Theme.disabledTextColor; font: Kirigami.Theme.smallFont }
+            }
+            Kirigami.FormLayout {
+                QQC2.Label { Kirigami.FormData.label: "Espacio:"; text: "fino " + Diseno.fino + " · ajustado " + Diseno.ajustado + " · separación " + Diseno.separacion + " · holgado " + Diseno.holgado + " · sección " + Diseno.seccion }
+                QQC2.Label { Kirigami.FormData.label: "Filas:"; text: "compacta " + Diseno.altoFila("compacta") + " · normal " + Diseno.altoFila("normal") + " · amplia " + Diseno.altoFila("amplia") + " px" }
+                QQC2.Label { Kirigami.FormData.label: "Movimiento:"; text: "breve " + Diseno.breve + " · medio " + Diseno.medio + " · largo " + Diseno.largo + " ms" }
+                QQC2.Label { Kirigami.FormData.label: "Forma:"; text: "radio " + Diseno.radio + " · ancho de lectura " + Diseno.anchoLectura + " px" }
             }
         }
         Pagina {

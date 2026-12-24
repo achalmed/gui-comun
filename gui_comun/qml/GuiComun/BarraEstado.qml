@@ -3,6 +3,7 @@
 // selección a la derecha. Es donde van las cifras que antes eran tarjetas.
 // 4.1: la pista de `mensajes` (por omisión, los de su ventana: `mostrar(texto, "pista")`) ocupa el lugar del contexto
 // mientras dura; el studio no arma su propio `Timer`.
+// 4.6: si la pista trae una acción (`mensajes.accionPista`: «Deshacer»), su botón va al lado.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -18,6 +19,8 @@ QQC2.ToolBar {
                            ? QQC2.ApplicationWindow.window.mensajes : null
     readonly property string pista: mensajes && mensajes.pista !== undefined ? mensajes.pista : ""
     readonly property string textoDerecha: pista !== "" ? pista : contexto
+    // 4.6: la acción de la pista («Deshacer»), si la trae
+    readonly property var accionPista: pista !== "" && mensajes && mensajes.accionPista ? mensajes.accionPista : null
     signal progresoPulsado()
 
     position: QQC2.ToolBar.Footer
@@ -83,6 +86,15 @@ QQC2.ToolBar {
             color: barra.pista !== "" ? Kirigami.Theme.textColor : Kirigami.Theme.disabledTextColor
             Layout.maximumWidth: Kirigami.Units.gridUnit * 24
             Accessible.name: (barra.pista !== "" ? "Pista: " : "Selección: ") + text
+        }
+        QQC2.ToolButton {                 // 4.6: la acción de la pista
+            objectName: "accionPista"
+            visible: barra.accionPista !== null
+            text: barra.accionPista ? barra.accionPista.texto : ""
+            icon.name: barra.accionPista && barra.accionPista.icono ? barra.accionPista.icono : ""
+            font: Kirigami.Theme.smallFont
+            Accessible.name: text
+            onClicked: barra.mensajes.ejecutarAccionPista()
         }
     }
 }

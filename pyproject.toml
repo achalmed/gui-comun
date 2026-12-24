@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gui-comun"
-version = "4.5.1"
+version = "4.6.0"
 description = "El marco común de la familia de studios: módulo QML GuiComun sobre Kirigami (ventana de trabajo, tabla, paneles, consola, paleta de órdenes, ajustes) con núcleo, acciones, tareas y consola en Python"
 readme = "README.md"
 license = { text = "MIT" }
@@ -24,4 +24,4 @@ Repositorio = "https://github.com/achalmed/gui-comun"
 packages = ["gui_comun", "gui_comun.workers", "gui_comun.galeria"]
 
 [tool.setuptools.package-data]
-gui_comun = ["qml/GuiComun/*.qml", "qml/GuiComun/qmldir", "galeria/qml/*.qml"]
+gui_comun = ["qml/GuiComun/*.qml", "qml/GuiComun/qmldir", "qml/GuiComun/Diseno/*.qml", "qml/GuiComun/Diseno/qmldir", "galeria/qml/*.qml"]

@@ -1,7 +1,7 @@
 ---
 tipo: estado
 estado: activo
-actualizado: 2026-12-23
+actualizado: 2026-12-24
 ---
 # estado.md — gui-comun
 
@@ -9,6 +9,7 @@ actualizado: 2026-12-23
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-12-24 | **4.6.0, el sistema de diseño de la familia** (encargo del autor: modernización de las aplicaciones de escritorio): `GuiComun.Diseno` (medidas con nombre), `Indicador`, `TiraIndicadores`, `TrazoTendencia`, `BarraMedida`, `AnilloProgreso`, la pista con acción («Deshacer») en la barra de estado y su página de galería; corregido el menú global sin compositor, que tumbaba los capturadores de cuatro studios. 230 pruebas; seis studios capturan sobre 4.6 con el bus de sesión. Sin empujar | `docs/sistema-de-diseno.md`; `CHANGELOG.md` [4.6.0]; `docs/figuras/galeria-indicadores-*.png`; `tests/test_diseno_46.py` |
 | 2026-12-23 | **`PestanasArchivos` marcaba otra pestaña** si nacía con archivos ya abiertos (se vio en Ñawinchay): la `TabBar` corre su índice al insertar; ahora se repone con `setCurrentIndex`. 223 pruebas. **4.5.1 publicada** con la etiqueta `v4.5.1`, que trae también lo de 4.5.0 (no llegó a etiquetarse) | `CHANGELOG.md` [4.5.1]; `tests/test_qml.py::test_pestanas_archivos_marca_la_del_controlador` |
 | 2026-12-23 | **4.5.0, las órdenes de edición de la familia** (fusionado en `main`): operaciones puras, fragmentos, símbolos, búsqueda en el proyecto, comprobación mientras se escribe y submenús que se construyen al abrirse; lo nuevo, apagado por omisión | `CHANGELOG.md` [4.5.0] |
 | 2026-11-22 | **4.4.1 publicada**: el nombre «Lliphi Dark» de abajo, fusionado en `main` (avance rápido) con la etiqueta `v4.4.1` y empujado | `CHANGELOG.md` [4.4.1] |
@@ -55,6 +56,10 @@ nada en curso
 
 ## Por hacer
 
+- 2026-12-24 · dueño: **el autor** · empujar `v4.6.0` al remoto público (está en `main` local, sin empujar) y ver en la sesión real la pista con «Deshacer».
+- 2026-12-24 · dueño: sesiones por aplicación (`meta/programa/08-mantenimiento/modernizacion-escritorio-2026-12-24/`) · adoptar 4.6: Biblioteca, su `Cifra` → `Indicador`; Datafw, su `Minigrafico` → `TrazoTendencia`; Pichay, Filesystem y Waqaychay, `BarraMedida` y `AnilloProgreso`; las medidas sueltas → `Diseno`. Lo que un studio necesite del marco se anota en el tablero del programa, no se edita aquí desde su sesión.
+- 2026-12-24 · pendiente · `TablaDatos` no toma aún la densidad de `Diseno.altoFila`; con Lliphi el acento y el negativo se parecen (`docs/sistema-de-diseno.md` §6).
+- 2026-12-24 · pendiente · el validador marca en este repo dos cabeceras de 4.2 (`markdown_html.py` y su prueba, RQ-IDN-02) que ya estaban; no son de 4.6.
 - 2026-11-22 · dueño: director (studios) · las filas elegidas propias de cada studio con su `tintWithAlpha(…, highlightColor, …)` (18 archivos; p. ej. `PanelRepaso` de Ñawinchay) → `FondoSeleccion` o `EstiloSeleccion.fondo`, para que tomen el bloque lleno en la variante «como Dolphin»; Biblioteca ya lo toma (`FilaLibro` usa `FondoSeleccion`).
 - 2026-11-22 · pendiente · los menús contextuales dentro de la ventana siguen opacos (en Wayland un `Popup.Native` necesita la entrada del usuario; no se pudo probar sin ratón).
 - 2026-11-22 · dueño: director (studios) · paneles del marco propios de cada studio con `background: Rectangle { color: Kirigami.Theme.backgroundColor }` en `colorSet: Window` → `FondoVentana {}` (p. ej. `PanelFiltros` de Biblioteca, `BarraLateral` de LaTeX); las barras de grupo fijas de listas (el catálogo de Biblioteca) se quedan opacas.

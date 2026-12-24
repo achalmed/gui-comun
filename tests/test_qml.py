@@ -60,6 +60,11 @@ PROPIEDADES = {
     "EtiquetaNivel": 'text: "conflicto"; nivel: "negativo"; icono: "data-warning"',
     "PestanasArchivos": 'controlador: studio.editor; width: 600; Component.onCompleted: controlador.abrir(studio.rutaMuestra)',
     "DialogoCambiosSinGuardar": 'Component.onCompleted: pedir(["a.tex", "b.bib"], function () {}, function () {})',
+    "TrazoTendencia": 'valores: [3, 4, 4, 6, 5, 8]; nivel: "positivo"; relleno: true',
+    "Indicador": 'valor: "1 284"; rotulo: "Libros"; detalle: "+12 este mes"; nivel: "positivo"; tendencia: [3, 4, 6, 8]; icono: "folder"; interactiva: true; ayuda: "ir"',
+    "TiraIndicadores": 'width: 800; indicadores: [{clave: "a", valor: "12", rotulo: "Uno", detalle: "+2", nivel: "positivo", tendencia: [1, 2, 3], interactiva: true}, {clave: "b", valor: "3 GB", rotulo: "Dos"}]',
+    "BarraMedida": 'width: 200; valor: 0.91; aviso: 0.8; critico: 0.9; texto: "91 %"; descripcion: "Disco"',
+    "AnilloProgreso": 'valor: 0.62; rotulo: "leído"',
     "TerminalSalida": 'width: 500; height: 200; orden: "main.sh --dry-run"; accion: studio.acciones.accion("a.uno"); lineas: ["[ERROR] uno", {texto: "dos", nivel: "positivo"}]',
     "Grafico": 'series: [{nombre: "a", y: [1, 2, 3]}, {nombre: "b", y: [3, 2, 1]}]; etiquetasX: ["0", "1", "2"]; xMaximo: 2; yMaximo: 3; equilibrio: ({x: 1, y: 2, etiqueta: "E"}); marcas: [{x: 1, etiqueta: "x"}]; anotacion: "nota"',
 }
@@ -162,6 +167,20 @@ def test_galeria_arranca_y_captura(tmp_path):
     assert captura.is_file() and captura.stat().st_size > 10_000
     ruido = [l for l in r.stderr.splitlines() if "TypeError" in l or "ReferenceError" in l]
     assert not ruido, "\n".join(ruido)
+
+
+@requiere_kirigami
+def test_galeria_sin_pantalla_con_el_tema_de_kde(tmp_path):
+    """Sin compositor (offscreen) no hay menú global aunque el tema de plataforma de KDE lo ofrezca: con el bus de la
+    sesión y `QT_QPA_PLATFORMTHEME=kde` (lo que fija `entorno_con_esquema` para las capturas), `Labs.MenuBar` tumbaba
+    la aplicación (SIGSEGV en libQt6LabsPlatform) y los capturadores de cinco studios morían sin captura."""
+    import subprocess
+    from conftest import PYTHON_SISTEMA, REPO, entorno_hijo
+    captura = tmp_path / "galeria.png"
+    r = subprocess.run([PYTHON_SISTEMA, "-m", "gui_comun.galeria", "--captura", str(captura)], cwd=REPO,
+                       env=entorno_hijo(tmp_path, QT_QPA_PLATFORMTHEME="kde"), capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, f"código {r.returncode}\n{r.stderr[-2000:]}"
+    assert captura.is_file() and captura.stat().st_size > 10_000
 
 
 @requiere_kirigami

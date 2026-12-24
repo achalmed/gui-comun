@@ -52,3 +52,8 @@ DialogoTexto 4.5 DialogoTexto.qml
 DialogoAnalisis 4.5 DialogoAnalisis.qml
 DialogoFragmentos 4.5 DialogoFragmentos.qml
 OrdenesEditor 4.5 OrdenesEditor.qml
+TrazoTendencia 4.6 TrazoTendencia.qml
+Indicador 4.6 Indicador.qml
+TiraIndicadores 4.6 TiraIndicadores.qml
+BarraMedida 4.6 BarraMedida.qml
+AnilloProgreso 4.6 AnilloProgreso.qml

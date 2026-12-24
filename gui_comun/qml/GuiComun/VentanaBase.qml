@@ -61,7 +61,10 @@ Kirigami.AbstractApplicationWindow {
     // 4.2: en una ventana angosta, la barra de menú se pliega en un solo «☰ Menú» con todos los menús dentro
     property bool menuPlegado: width < Kirigami.Units.gridUnit * 34 && !menuGlobal
     // 4.4: los menús en el menú global de Plasma, si lo hay (entonces la barra de la ventana no se muestra)
-    readonly property bool menuGlobal: conMenu && Kirigami.Settings.hasPlatformMenuBar
+    // 4.6: solo con compositor. Sin pantalla (offscreen, minimal…) el tema de plataforma de KDE sigue ofreciendo el menú
+    // global si hay bus de sesión, y `Labs.MenuBar` se cae al unirse a una ventana que no existe para el escritorio
+    readonly property bool hayCompositor: ["offscreen", "minimal", "vnc", "eglfs", "linuxfb"].indexOf(Qt.platform.pluginName) < 0
+    readonly property bool menuGlobal: conMenu && hayCompositor && Kirigami.Settings.hasPlatformMenuBar
     property var barraGlobal: null
     Component { id: cBarraGlobal; Labs.MenuBar {} }
     Component { id: cMenuGlobal; MenuGlobalAcciones {} }

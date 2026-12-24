@@ -8,6 +8,8 @@
 // 4.1 (2026-11-18): una «pista» («elige primero un modelo») no es un aviso: va a `pista`, que `BarraEstado` muestra en
 // lugar de su contexto durante `duracionPista` (6 s) y luego se borra; nunca a las notificaciones ni en línea. Lo
 // repetían Datafw, Quarto, Simuladores y Huella, cada uno con su `Timer`.
+// 4.6: `mostrarPista(texto, accion)` admite una acción (`{texto, icono?, ejecutar}`): lo que se acaba de hacer y se puede
+// deshacer se dice en la barra de estado con su botón («Deshacer»), sin franja ni ventana emergente.
 // notificarConAcciones(texto, tipo, acciones) (4.1): el aviso CON botones va a las notificaciones de Plasma («Informe
 // guardado» → «Abrir»); el botón que se pulse allí corre su `ejecutar`. Sin escritorio, en línea como `mostrar`.
 import QtQuick
@@ -23,6 +25,10 @@ ColumnLayout {
     readonly property alias cuantos: modelo.count
     property string pista: ""                  // 4.1: lo efímero, para la barra de estado
     property int duracionPista: 6000
+    // 4.6: la pista puede traer UNA acción ({texto, icono?, ejecutar}): «3 archivos a la papelera» → «Deshacer». La barra
+    // de estado la pinta como un botón al lado y dura más (`duracionPistaConAccion`), para dar tiempo a alcanzarla
+    property var accionPista: null
+    property int duracionPistaConAccion: 12000
     property var _pendientes: ({})             // 4.1: id de la notificación → sus acciones (con `ejecutar`)
 
     function mostrar(texto, tipo, acciones) {
@@ -39,10 +45,18 @@ ColumnLayout {
     }
     function _enLinea(texto, tipo, acciones) { modelo.append({ texto: texto, tipo: tipo || "informacion", acciones: acciones || [] }) }
     function limpiar() { modelo.clear() }
-    function mostrarPista(texto) {
+    function mostrarPista(texto, accion) {
+        raiz.accionPista = texto && accion && accion.ejecutar ? accion : null
         raiz.pista = texto || ""
+        relojPista.interval = raiz.accionPista ? raiz.duracionPistaConAccion : raiz.duracionPista
         if (raiz.pista !== "") relojPista.restart()
         else relojPista.stop()
+    }
+    // 4.6: corre la acción de la pista (el botón de la barra de estado) y la retira
+    function ejecutarAccionPista() {
+        const a = raiz.accionPista
+        mostrarPista("")
+        if (a && a.ejecutar) a.ejecutar()
     }
     function notificarConAcciones(texto, tipo, acciones) {
         const lista = acciones || []
@@ -60,7 +74,7 @@ ColumnLayout {
         else mostrar(texto, tipo, [])
     }
 
-    Timer { id: relojPista; interval: raiz.duracionPista; onTriggered: raiz.pista = "" }
+    Timer { id: relojPista; interval: raiz.duracionPista; onTriggered: { raiz.pista = ""; raiz.accionPista = null } }
     Connections {
         target: typeof notificador !== "undefined" ? notificador : null
         ignoreUnknownSignals: true

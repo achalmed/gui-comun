@@ -1,0 +1,2 @@
+module GuiComun.Diseno
+singleton Diseno 4.6 Diseno.qml

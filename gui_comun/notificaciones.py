@@ -106,7 +106,10 @@ class Notificador(QObject):
         return ident
 
     def _elegida(self, proceso: QProcess, ident: int, claves: set) -> None:
-        lineas = bytes(proceso.readAllStandardOutput()).decode(errors="replace").split()
+        try:
+            lineas = bytes(proceso.readAllStandardOutput()).decode(errors="replace").split()
+        except RuntimeError:       # 4.6: la aplicación se cerró antes que notify-send; Qt ya destruyó el proceso
+            return
         elegida = next((l for l in lineas[1:] if l in claves), "")     # la primera línea es el id de Plasma
         if proceso in self._procesos:
             self._procesos.remove(proceso)
@@ -116,7 +119,10 @@ class Notificador(QObject):
         self.notificacionCerrada.emit(ident)
 
     def _terminado(self, proceso: QProcess, transitorio: bool) -> None:
-        salida = bytes(proceso.readAllStandardOutput()).decode(errors="replace").strip()
+        try:
+            salida = bytes(proceso.readAllStandardOutput()).decode(errors="replace").strip()
+        except RuntimeError:       # 4.6: la aplicación se cerró antes que notify-send; Qt ya destruyó el proceso
+            return
         if transitorio and salida.isdigit():
             self._ultimo = int(salida)
         if proceso in self._procesos:

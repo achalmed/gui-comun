@@ -10,6 +10,25 @@ La versión vive en `gui_comun/__init__.py` y en `pyproject.toml`. Las secciones
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-12-24
+
+### Added
+- **El sistema de diseño de la familia** (`docs/sistema-de-diseno.md`; encargo del autor: modernizar las aplicaciones
+  de escritorio con una base común). Todo se añade; ningún studio cambia si no lo usa.
+  - `GuiComun.Diseno` (módulo aparte, singleton `Diseno`): las medidas con nombre (espacio, forma, filas, movimiento,
+    capas, letra, niveles), derivadas de `Kirigami.Theme` y `Kirigami.Units`.
+  - `Indicador`, `TiraIndicadores` y `TrazoTendencia`: las cifras de una página en una tira, sin tarjetas, con su
+    variación y su tendencia. Generalizan la `Cifra` de Biblioteca y el `Minigrafico` de Datafw.
+  - `BarraMedida` y `AnilloProgreso`: cuánto de un todo, con umbrales de aviso y crítico.
+  - `Mensajes.mostrarPista(texto, accion)`: la pista de la barra de estado con un botón («Deshacer»).
+  - La página «Indicadores y medidas» de la galería.
+
+### Fixed
+- `VentanaBase` no usa el menú global sin compositor. En `offscreen` con el tema de plataforma de KDE y bus de sesión,
+  `Labs.MenuBar` tumbaba el proceso: se caían los capturadores de Biblioteca, Raphi, Lliphi y Ñawinchay y se colgaba
+  el de Quarto. `hayCompositor` lo decide.
+- `notificaciones`: cerrar la aplicación antes de que terminara `notify-send` dejaba un `RuntimeError` en la salida.
+
 ## [4.5.1] - 2026-12-23
 
 ### Fixed

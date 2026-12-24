@@ -422,6 +422,35 @@ studio, mejor `FondoSeleccion`, que ya lo usa.
 Un menú del registro de acciones en el menú global de Plasma (`Qt.labs.platform`), misma entrada que `MenuAcciones`;
 lo usa `VentanaBase` cuando hay menú global. Se llena solo después de unirlo a su barra o menú (`unido`).
 
+### Diseno (4.6, singleton de `GuiComun.Diseno`)
+
+Las medidas con nombre de la familia (`import GuiComun.Diseno`); todo derivado de `Kirigami.Theme` y `Kirigami.Units`.
+Espacio: `fino`, `ajustado`, `separacion`, `holgado`, `seccion`, `margenPagina`, `anchoLectura`, `anchoFormulario`,
+`anchoPanel`. Forma: `radio`, `trazo`, `trazoGrueso`. Filas: `altoFila(densidad)`, `objetivoMinimo`. Movimiento:
+`breve`, `medio`, `largo`, `curva`. Capas: `capa(alfa)`, `alfaSobre`, `alfaPulsado`, `alfaPozo`, `alfaBorde`, `borde`.
+Letra: `puntosCifra`, `puntosTitular`. Niveles: `colorNivel(nivel)`, `fondoNivel(nivel)`,
+`nivelDeMedida(fraccion, aviso, critico)`, `oscuro`. El criterio está en `sistema-de-diseno.md`.
+
+### Indicador · TiraIndicadores · TrazoTendencia (4.6)
+
+Las cifras de una página sin tarjetas. `Indicador`: `valor`, `rotulo`, `detalle`, `nivel` (el color del detalle),
+`tendencia` (lista de números), `icono`, `interactiva`, `ayuda`; señal `pulsada()`. `TiraIndicadores`: `indicadores`
+(`[{clave, valor, rotulo, detalle?, nivel?, tendencia?, icono?, interactiva?, ayuda?}]`), `anchoMinimo`; señal
+`pulsado(clave)`; baja de renglón cuando no caben. `TrazoTendencia`: `valores`, `nivel`, `relleno`, `descripcion`.
+
+### BarraMedida · AnilloProgreso (4.6)
+
+Cuánto de un todo. Ambos: `valor` (0 a 1), `nivel` (fijo) o `aviso` y `critico` (umbrales: cambia solo a «neutro» y a
+«negativo»), `texto`; de lectura, `fraccion` y `nivelEfectivo`. `BarraMedida` además `descripcion`; `AnilloProgreso`,
+`rotulo`, `grosor`, `lado`, `textoCentro`. No son el progreso de una tarea (eso es la barra de estado).
+
+### Pista con acción (4.6)
+
+`Mensajes.mostrarPista(texto, accion)` con `accion = {texto, icono?, ejecutar}`: `BarraEstado` muestra el botón al lado
+de la pista durante `duracionPistaConAccion` (12 s). `accionPista`, `ejecutarAccionPista()`.
+
+![La página de indicadores y medidas](figuras/galeria-indicadores-claro.png)
+
 ### MenuAcciones · BotonAccion
 4.5: los submenús se construyen al abrirse; sus atajos funcionan desde el arranque.
 
