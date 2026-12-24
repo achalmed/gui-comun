@@ -58,3 +58,7 @@ TiraIndicadores 4.6 TiraIndicadores.qml
 BarraMedida 4.6 BarraMedida.qml
 AnilloProgreso 4.6 AnilloProgreso.qml
 IconoTenido 4.7 IconoTenido.qml
+EtiquetaRuta 4.7 EtiquetaRuta.qml
+EtiquetaCampo 4.7 EtiquetaCampo.qml
+DatoCampo 4.7 DatoCampo.qml
+MenuDeRuta 4.7 MenuDeRuta.qml

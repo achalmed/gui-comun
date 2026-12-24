@@ -315,3 +315,60 @@ def test_ventana_studio_estrecha_y_panel_inferior_por_vista(tmp_path):
     assert r["inferior"] is True and r["inferiorOculto"] == [False, True, False] and r["inferiorVuelve"] == [True, True]
     # el hueco de la barra de estado
     assert r["extra"] is True and r["botonEnBarra"] == "extraBarra"
+
+
+PIEZAS = """
+    property var llamadas: []
+    property var copiadas: []
+    QtObject {
+        id: falso
+        property bool hayDolphin: false
+        function abrirConAplicacion(r) { ventana.llamadas.push("abrir " + r); return true }
+        function abrirCarpeta(r) { ventana.llamadas.push("carpeta " + r); return true }
+        function mostrarEnDolphin(r) { ventana.llamadas.push("mostrar " + r); return true }
+        function copiarTexto(t) { ventana.llamadas.push("copiar " + t); return true }
+    }
+    Column {
+        width: 600
+        EtiquetaRuta { id: ruta; width: 120; prefijo: "en "; ruta: casa + "/proyectos/tesis/capitulos/introduccion.tex" }
+        EtiquetaRuta { id: ajena; ruta: "/etc/fstab" }
+        EtiquetaRuta { id: sinRuta }
+        GridLayout { columns: 2; EtiquetaCampo { id: campo; text: "Severidad" } QQC2.Label { text: "alta" } }
+        DatoCampo { id: dato; width: 300; rotulo: "Editorial"; valor: "Siglo XXI" }
+        DatoCampo { id: sinDato; width: 300; rotulo: "Año"; vacio: "—" }
+        DatoCampo { id: conHijo; width: 300; rotulo: "Estado"; EtiquetaNivel { id: nivelHijo; text: "verificada"; nivel: "positivo" } }
+    }
+    MenuDeRuta {
+        id: menu; escritorio: falso
+        onCopiada: r => ventana.copiadas.push(r)
+        QQC2.MenuItem { text: "Usar como carpeta de análisis" }
+    }
+    MenuDeRuta { id: real }
+"""
+MEDIDA_PIEZAS = """
+    r.corta = ruta.corta; r.texto = ruta.text; r.nombre = ruta.Accessible.name === "en " + ruta.ruta; r.cortada = ruta.truncated
+    r.elide = ruta.elide === Text.ElideLeft; r.ajena = ajena.text; r.vacia = sinRuta.text
+    r.tenue = campo.color.toString() === Diseno.textoTenue.toString()
+    r.dato = dato.Accessible.name; r.sinDato = sinDato.Accessible.name; r.hijo = nivelHijo.parent.parent === conHijo
+    r.ordenes = []; for (let i = 0; i < menu.count; i++) { const e = menu.itemAt(i); if (e && e.text) r.ordenes.push(e.text) }
+    menu.ruta = "/tmp/a.txt"; menu.abrir(); menu.mostrar(); menu.copiar()
+    menu.carpeta = true; menu.abrir()
+    r.llamadas = ventana.llamadas; r.copiadas = ventana.copiadas
+    r.sinRuta = [real.posible, real.copiar()]
+    real.ruta = "/tmp/gui-comun-47.txt"; r.copiaReal = real.copiar(); r.cortaPython = aplicacionStudio.escritorio.rutaCorta(ruta.ruta)
+"""
+
+
+@requiere_kirigami
+def test_ruta_campo_y_menu_de_ruta(tmp_path):
+    r = medir(tmp_path, PIEZAS, MEDIDA_PIEZAS)
+    # la ruta: «~» por la carpeta de inicio, cortada por el principio, entera para el lector de pantalla
+    assert r["corta"] == "~/proyectos/tesis/capitulos/introduccion.tex" and r["texto"] == "en " + r["corta"]
+    assert r["nombre"] and r["cortada"] and r["elide"] and r["ajena"] == "/etc/fstab" and r["vacia"] == ""
+    assert r["cortaPython"] == r["corta"]
+    # el par rótulo–valor
+    assert r["tenue"] and r["dato"] == "Editorial: Siglo XXI" and r["sinDato"] == "Año: —" and r["hijo"]
+    # el menú: tres órdenes por el Escritorio y, al final, las del studio
+    assert r["ordenes"] == ["Abrir con su aplicación", "Mostrar en su carpeta", "Copiar la ruta", "Usar como carpeta de análisis"]
+    assert r["llamadas"] == ["abrir /tmp/a.txt", "mostrar /tmp/a.txt", "copiar /tmp/a.txt", "carpeta /tmp/a.txt"]
+    assert r["copiadas"] == ["/tmp/a.txt"] and r["sinRuta"] == [False, False] and r["copiaReal"] is True

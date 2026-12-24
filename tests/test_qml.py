@@ -65,6 +65,11 @@ PROPIEDADES = {
     "TiraIndicadores": 'width: 800; indicadores: [{clave: "a", valor: "12", rotulo: "Uno", detalle: "+2", nivel: "positivo", tendencia: [1, 2, 3], interactiva: true}, {clave: "b", valor: "3 GB", rotulo: "Dos"}]',
     "BarraMedida": 'width: 200; valor: 0.91; aviso: 0.8; critico: 0.9; texto: "91 %"; descripcion: "Disco"',
     "AnilloProgreso": 'valor: 0.62; rotulo: "leído"',
+    "IconoTenido": 'source: "folder"; color: Kirigami.Theme.positiveTextColor',
+    "EtiquetaRuta": 'width: 200; ruta: "/tmp/uno/dos/tres.tex"; prefijo: "en "',
+    "EtiquetaCampo": 'text: "Severidad"',
+    "DatoCampo": 'width: 300; rotulo: "Editorial"; valor: "Siglo XXI"',
+    "MenuDeRuta": 'ruta: "/tmp"; carpeta: true',
     "TerminalSalida": 'width: 500; height: 200; orden: "main.sh --dry-run"; accion: studio.acciones.accion("a.uno"); lineas: ["[ERROR] uno", {texto: "dos", nivel: "positivo"}]',
     "Grafico": 'series: [{nombre: "a", y: [1, 2, 3]}, {nombre: "b", y: [3, 2, 1]}]; etiquetasX: ["0", "1", "2"]; xMaximo: 2; yMaximo: 3; equilibrio: ({x: 1, y: 2, etiqueta: "E"}); marcas: [{x: 1, etiqueta: "x"}]; anotacion: "nota"',
 }

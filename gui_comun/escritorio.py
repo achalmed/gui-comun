@@ -67,6 +67,22 @@ class Escritorio(QObject):
         return self._buscar("dolphin") is not None
 
     @Slot(str, result=str)
+    def rutaCorta(self, ruta: str) -> str:
+        """4.7: la ruta como se enseña, con la carpeta de inicio como «~» (`gui_comun.format.ruta_corta`)."""
+        from gui_comun.format import ruta_corta
+        return ruta_corta(ruta)
+
+    @Slot(str, result=bool)
+    def copiarTexto(self, texto: str) -> bool:
+        """4.7: pone `texto` en el portapapeles (la ruta de `MenuDeRuta`); False si no hay portapapeles."""
+        from gui_comun.qt import QGuiApplication
+        portapapeles = QGuiApplication.clipboard() if QGuiApplication.instance() is not None else None
+        if portapapeles is None:
+            return False
+        portapapeles.setText(texto or "")
+        return True
+
+    @Slot(str, result=str)
     def rutaDeUrl(self, url: str) -> str:
         """`file:///home/x/a%20b.pdf` → `/home/x/a b.pdf` (lo que devuelven los diálogos de QML)."""
         return ruta_local(url)

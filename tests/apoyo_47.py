@@ -20,7 +20,7 @@ from gui_comun.nucleo import Aplicacion
 from gui_comun.acciones import Acciones
 from gui_comun.consola import Consola
 from gui_comun.tareas import Tareas
-from gui_comun.qt import QObject, Slot, QTimer
+from gui_comun.qt import QObject, Property, Slot, QTimer
 app = Aplicacion("gui-comun-prueba", "Prueba", version="0")
 if os.environ.get("GUI_COMUN_TEMA_ICONOS"):
     from gui_comun.qt import QIcon
@@ -28,6 +28,10 @@ if os.environ.get("GUI_COMUN_TEMA_ICONOS"):
     QIcon.setThemeName(os.environ["GUI_COMUN_TEMA_ICONOS"])
 resultado = {}
 class Salida(QObject):
+    @Property(str, constant=True)
+    def casa(self):
+        return os.path.expanduser("~")
+
     @Slot(str)
     def poner(self, texto):
         resultado.update(json.loads(texto)); app.app.quit()
@@ -56,6 +60,7 @@ import GuiComun
 import GuiComun.Diseno
 %(raiz)s {
     id: ventana
+    readonly property string casa: salida.casa
     width: %(ancho)d; height: %(alto)d; visible: true
 %(cuerpo)s
     Timer {
