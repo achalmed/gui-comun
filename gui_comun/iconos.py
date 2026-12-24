@@ -110,6 +110,7 @@ class Iconos(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._simbolicos: dict[str, bool] = {}
+        self._avisados: set[str] = set()
 
     @Slot(str, result=bool)
     def existe(self, nombre: str) -> bool:
@@ -122,3 +123,13 @@ class Iconos(QObject):
             img = imagen(nombre, LADO_ANALISIS)
             self._simbolicos[nombre] = True if img.isNull() else es_simbolico(img)
         return self._simbolicos[nombre]
+
+    @Slot(str, str)
+    def avisar(self, componente: str, nombre: str) -> None:
+        """Dice por stderr, una vez por icono, que `nombre` no es simbólico y `componente` no lo enmascara."""
+        if nombre in self._avisados:
+            return
+        self._avisados.add(nombre)
+        import sys
+        print(f"{componente}: el icono «{nombre}» no es simbólico y no se enmascara; use uno «-symbolic» o iconoMonocromo: false",
+              file=sys.stderr)

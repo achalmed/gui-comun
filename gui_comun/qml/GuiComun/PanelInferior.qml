@@ -42,7 +42,7 @@ QQC2.Control {
                     id: pestanas
                     objectName: "pestanasInferior"
                     compacto: true
-                    opciones: [{ clave: "0", texto: "Salida", icono: "utilities-terminal" }, { clave: "1", texto: "Registro", icono: "view-history" }]
+                    opciones: [{ clave: "0", texto: "Salida", icono: "utilities-terminal-symbolic" }, { clave: "1", texto: "Registro", icono: "view-history" }]
                               .concat((panel.extras || []).map((e, i) => ({ clave: String(2 + i), texto: e.titulo })))
                     actual: String(panel.pestanaActual)
                     onElegida: clave => panel.pestanaActual = parseInt(clave)

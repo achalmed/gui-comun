@@ -238,13 +238,14 @@ class Aplicacion:
         self.app.processEvents()
 
     def capturar(self, ruta_png: str | Path, espera_ms: int = 1500, salir: bool = True, *, cuando=None,
-                 plazo_ms: int = 15000, repintar: bool = True, al_capturar=None) -> None:
+                 plazo_ms: int = 15000, repintar: bool = True, asentar_ms: int = 300,
+                 al_capturar=None) -> None:
         """Guarda una captura de la ventana cuando lleve `espera_ms` dibujándose (documentación y galería).
 
         4.7: `cuando` es una condición (`lambda: not biblioteca.cargando`) que se espera, además de `espera_ms`, hasta
         `plazo_ms`: con la máquina ocupada un tiempo fijo no basta y la foto salía a medio cargar. Si el plazo se
         acaba, captura igual y lo dice por stderr. Antes de la foto aparta el puntero (sin pantalla) y repinta la
-        escena (`repintar=False` lo omite). `al_capturar(ruta, a_tiempo)` avisa cuando la foto está guardada."""
+        escena (`repintar=False` lo omite) y le da `asentar_ms` para asentarse. `al_capturar(ruta, a_tiempo)` avisa cuando la foto está guardada."""
         import time
         QTimer.singleShot(0, self.apartar_puntero)          # con la ventana ya cargada (o al empezar el bucle de eventos)
         limite = time.monotonic() + (espera_ms + plazo_ms) / 1000
@@ -268,6 +269,12 @@ class Aplicacion:
                 self.apartar_puntero()
                 if repintar:
                     self.repintar()
+            # el repintado recoloca la escena: sus animaciones breves (una barra que se llena) acaban antes de la foto
+            QTimer.singleShot(asentar_ms if ventana is not None and repintar else 0, lambda: _foto(a_tiempo))
+
+        def _foto(a_tiempo: bool):
+            ventana = self.ventana()
+            if ventana is not None:
                 ventana.grabWindow().save(str(ruta_png))
             if al_capturar is not None:
                 al_capturar(str(ruta_png), a_tiempo)

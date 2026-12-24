@@ -31,8 +31,7 @@ QQC2.AbstractButton {
                                   ? aplicacionStudio.iconos : null
     readonly property bool iconoSimbolico: nombreIcono === "" || iconos === null || iconos.simbolico(nombreIcono)
     function avisarIcono() {
-        if (iconoMonocromo && !iconoSimbolico)
-            console.warn("OpcionColor: el icono «" + nombreIcono + "» no es simbólico y no se enmascara; use uno «-symbolic» o iconoMonocromo: false")
+        if (iconoMonocromo && !iconoSimbolico && iconos !== null) iconos.avisar("OpcionColor", nombreIcono)      // una vez por icono
     }
     onNombreIconoChanged: avisarIcono()
     Component.onCompleted: avisarIcono()

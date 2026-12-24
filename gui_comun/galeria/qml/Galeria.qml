@@ -13,7 +13,7 @@ VentanaStudio {
     acciones: studio.acciones
     tareas: studio.tareas
     consola: studio.consola
-    descripcion: "La galería de componentes del marco común de la familia de studios: cada componente con datos de muestra, en claro y oscuro según el esquema del escritorio."
+    descripcion: "Los componentes del marco común, con datos de muestra."
     autor: "Edison Achalma"
     sitio: "https://github.com/achalmed/gui-comun"
     resumen: repos.filas + " repositorios · 6 sincronizados · 2 con cambios · 1 por traer · 1 desactivado"
@@ -46,6 +46,7 @@ VentanaStudio {
         { nombre: "cientifico", texto: "GraficoXY (3.1)", icono: "office-chart-line" },
         { nombre: "opciones", texto: "Opciones y barra flotante (4.2)", icono: "tag" },
         { nombre: "indicadores", texto: "Indicadores y medidas (4.6)", icono: "office-chart-bar" },
+        { nombre: "rutas", texto: "Rutas, datos y estados (4.7)", icono: "folder" },
         { nombre: "tema", texto: "Tema y unidades", icono: "preferences-desktop-color" }
     ]
     property string paginaActual: paginaInicial || "espacio"
@@ -145,7 +146,7 @@ VentanaStudio {
         // 2. TablaDatos: la misma, explicada
         Pagina {
             titulo: "TablaDatos"
-            texto: "TableView + HorizontalHeaderView sobre un QAbstractTableModel (o un ModeloFiltrado). Clic en la cabecera ordena; arrastre entre cabeceras redimensiona; columnas opcionales (`visible`) y que se ocultan al estrechar (`estrecho`); filas alternas; selección múltiple con Ctrl y Mayús; menú contextual; doble clic e Intro activan; Supr avisa. Color semántico solo en la columna `semantica` (rol `nivel`)."
+            texto: "Clic en la cabecera ordena; arrastre entre cabeceras redimensiona. Selección múltiple con Ctrl y Mayús, menú contextual, doble clic e Intro."
             TablaDatos {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 14
@@ -158,7 +159,7 @@ VentanaStudio {
         // 3. ArbolDatos
         Pagina {
             titulo: "ArbolDatos"
-            texto: "TreeView de Qt Quick con la misma anatomía y roles que TablaDatos (display, nivel, icono, habilitado): flecha de expandir en la primera columna, ← → por teclado, selección por filas, menú contextual, doble clic e Intro; con `ordenable` (3.1), un clic en la cabecera ordena cada nivel. El modelo es un ModeloArbol (nodos de diccionario; los hijos pueden cargarse al expandir: el tercer conjunto) o cualquier QAbstractItemModel; `raiz` acota la vista a un índice."
+            texto: "La anatomía de TablaDatos en árbol: ← → pliegan y despliegan; con `ordenable`, la cabecera ordena cada nivel."
             ArbolDatos {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 14
@@ -183,7 +184,7 @@ VentanaStudio {
         // 4. PanelNavegacion
         Pagina {
             titulo: "PanelNavegacion"
-            texto: "Secciones con Kirigami.ListSectionHeader, filas con icono, texto y contador tenue; plegado, solo iconos con su ayuda emergente (como «Lugares» de Dolphin). Abajo: la misma navegación plegada y sin plegar."
+            texto: "Secciones, filas con icono y contador; plegado queda en iconos con su ayuda. Abajo, plegado y sin plegar."
             RowLayout {
                 spacing: Kirigami.Units.largeSpacing
                 PanelNavegacion { Layout.preferredHeight: Kirigami.Units.gridUnit * 14; secciones: ventana.navegacion.secciones; actual: "f.cambios" }
@@ -194,7 +195,7 @@ VentanaStudio {
         // 4. PanelDetalles
         Pagina {
             titulo: "PanelDetalles"
-            texto: "Cabecera discreta (icono, Heading de nivel 4, botones de icono, ruta en smallFont) y pestañas; cada hijo es una página. Resumen en Kirigami.FormLayout; Cambios con el campo de confirmación al pie."
+            texto: "Cabecera, pestañas y una página por hijo."
             PanelDetalles {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 16
@@ -217,14 +218,14 @@ VentanaStudio {
         // 5. PanelInferior
         Pagina {
             titulo: "PanelInferior"
-            texto: "Pestañas Salida y Registro sobre gui_comun.consola.Consola; fuente monoespaciada del sistema y resaltado de KSyntaxHighlighting; botones de limpiar y cerrar. En la ventana vive abajo (F4) y se abre solo cuando empieza una tarea."
+            texto: "Salida y Registro de la consola. En la ventana vive abajo (F4) y se abre al empezar una tarea."
             PanelInferior { Layout.fillWidth: true; Layout.preferredHeight: Kirigami.Units.gridUnit * 10; consola: studio.consola }
         }
 
         // 6. Mensajes
         Pagina {
             titulo: "Mensajes"
-            texto: "Kirigami.InlineMessage solo para lo que exige atención; se cierran. Un resumen va a la barra de estado, nunca aquí."
+            texto: "Solo para lo que exige atención. El resumen va a la barra de estado."
             Mensajes {
                 id: muestraMensajes
                 Layout.fillWidth: true
@@ -240,7 +241,7 @@ VentanaStudio {
         // 7. Acciones
         Pagina {
             titulo: "Acciones y menús"
-            texto: "Cada operación existe una sola vez en gui_comun.acciones y aparece en el menú, la barra, el menú contextual y la paleta (Ctrl+Alt+I · Ctrl+K) desde el mismo objeto; el atajo se registra una vez. Abajo, el registro entero."
+            texto: "Cada operación se registra una vez y sale en el menú, la barra, el menú contextual y la paleta (Ctrl+K). Abajo, el registro."
             ListView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 14
@@ -267,7 +268,7 @@ VentanaStudio {
         // 8. Formularios
         Pagina {
             titulo: "Formularios (Kirigami Addons FormCard)"
-            texto: "Los diálogos y ajustes de los studios usan FormCard: campos, casillas, selectores y botones con la anatomía de las Preferencias del sistema."
+            texto: "Diálogos y ajustes con FormCard, como las Preferencias del sistema."
             FormCard.FormCard {
                 Layout.fillWidth: true
                 FormCard.FormTextFieldDelegate { label: "Usuario de GitHub"; text: "achalmed" }
@@ -275,7 +276,7 @@ VentanaStudio {
                 FormCard.FormCheckDelegate { text: "Registrar los clonados en repos-config.yml"; checked: true }
                 FormCard.FormButtonDelegate { text: "Carpeta destino"; description: "~/Documentos"; icon.name: "folder" }
             }
-            QQC2.Label { text: "CampoRuta: un campo de ruta con su botón de elegir (FolderDialog o FileDialog); Intro o el diálogo emiten `aceptada`."; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            Kirigami.Heading { level: 4; text: "CampoRuta" }
             CampoRuta { Layout.fillWidth: true; texto: "~/Documentos"; nombreAccesible: "Carpeta de trabajo" }
             CampoRuta { Layout.fillWidth: true; carpeta: false; texto: "~/Documentos/web/_metadata.yml"; filtros: ["YAML (*.yml)"]; nombreAccesible: "Archivo de referencia" }
         }
@@ -283,7 +284,7 @@ VentanaStudio {
         // 9. VistaTexto
         Pagina {
             titulo: "VistaTexto"
-            texto: "Texto de solo lectura con mensaje de vacío: un documento en Markdown (fuente del sistema, líneas ajustadas, los enlaces abren fuera) o texto monoespaciado con el resaltado de KSyntaxHighlighting que se pida (`definicion`). El centro de una vista de documento o la pestaña de lectura de un panel de detalles."
+            texto: "Solo lectura: Markdown o texto monoespaciado con resaltado (`definicion`)."
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 14
@@ -311,7 +312,7 @@ VentanaStudio {
         // 10. ListaDiagnosticos
         Pagina {
             titulo: "ListaDiagnosticos"
-            texto: "La lista de errores y avisos de una herramienta: nivel (icono y color semántico: error, aviso, información, tipografía), mensaje en varias líneas, archivo y línea; Intro o doble clic «va a» (`activada(fila)`); menú contextual; mensaje de vacío. Para la pestaña Problemas de un panel de detalles, donde una tabla no deja leer el mensaje entero."
+            texto: "Nivel, mensaje, archivo y línea. Intro o doble clic emiten `activada(fila)`."
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 14
@@ -332,7 +333,7 @@ VentanaStudio {
         // 11. Grafico
         Pagina {
             titulo: "Grafico"
-            texto: "Un gráfico de líneas o de barras sobre org.kde.quickcharts: las series sobre una rejilla común de x, las etiquetas de los ejes, la rejilla, la leyenda, los puntos marcados, el equilibrio, las marcas y una anotación. Los colores de las series salen de la paleta de QuickCharts sobre el acento de Kirigami.Theme. Sin el módulo, muestra la imagen alternativa (un PNG) o el mensaje de vacío. La pestaña Resultados de Simuladores Studio."
+            texto: "Líneas o barras sobre org.kde.quickcharts, con los colores del tema."
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 16
@@ -364,7 +365,7 @@ VentanaStudio {
         // 12. PaginaFormulario
         Pagina {
             titulo: "PaginaFormulario"
-            texto: "Un formulario generado desde una lista de campos (la ficha de una herramienta) sobre Kirigami.FormLayout: un control por tipo (texto, multilínea, entero, decimal, opción, casilla, clave, color, ruta, carpeta), la ayuda debajo, el asterisco de lo obligatorio; `valores` es lo escrito (sin los vacíos) y `cambiado(clave, valor)` avisa de cada edición. Lo que un studio que arma pantallas desde fichas (Raphi) ya no escribe a mano."
+            texto: "Un formulario generado desde una lista de campos: un control por tipo, la ayuda debajo y el asterisco de lo obligatorio."
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.largeSpacing
@@ -398,7 +399,7 @@ VentanaStudio {
         // 13. VentanaBase (3.0)
         Pagina {
             titulo: "VentanaBase"
-            texto: "La ventana sin plantilla (3.0). Aporta solo lo común —la barra de menú desde el registro de acciones, la paleta (Ctrl+K), los mensajes, el diálogo de errores presentables, la confirmación de las operaciones de riesgo, «Acerca de», los ajustes y la geometría recordada— y deja el contenido libre: un lienzo, un editor con su visor, una cuadrícula de herramientas, un grafo de commits. Ninguna navegación lateral, tabla, panel de detalles ni consola impuestos. Esta galería es una VentanaStudio, que ahora es una distribución más construida sobre VentanaBase."
+            texto: "La ventana sin plantilla: menú, paleta, mensajes, errores, confirmaciones, ajustes y geometría. El contenido es libre."
             RowLayout {
                 spacing: Kirigami.Units.largeSpacing
                 QQC2.Button {
@@ -406,7 +407,6 @@ VentanaStudio {
                     icon.name: "window-new"
                     onClicked: { const v = cVentanaLibre.createObject(null); v.show(); v.raise(); v.requestActivate() }
                 }
-                QQC2.Label { text: "Una VentanaBase con una cuadrícula de herramientas y su propia cabecera; sin paneles."; color: Kirigami.Theme.disabledTextColor; wrapMode: Text.WordWrap; Layout.fillWidth: true }
             }
             Kirigami.FormLayout {
                 Layout.fillWidth: true
@@ -420,7 +420,7 @@ VentanaStudio {
         // 14. Escritorio y diálogos (3.0)
         Pagina {
             titulo: "Escritorio y diálogos"
-            texto: "Tres operaciones distintas que no se confunden: abrir un archivo con su aplicación (Okular, el editor elegido…), mostrarlo en Dolphin señalado, abrir su carpeta. Elegir archivos o carpetas es otra cosa: ElegirArchivos, ElegirCarpeta y GuardarComo usan el diálogo del escritorio, que con la QApplication de Aplicacion es el de KDE (lugares de Dolphin, vista previa, filtros). Hablan en rutas locales: una carpeta con espacio vuelve con su espacio."
+            texto: "Abrir con su aplicación, mostrar en Dolphin y abrir la carpeta son tres operaciones. Elegir usa el diálogo del escritorio."
             property string elegido: ""
             id: paginaEscritorio
             RowLayout {
@@ -449,7 +449,7 @@ VentanaStudio {
         // 15. Errores presentables (3.0)
         Pagina {
             titulo: "Errores presentables"
-            texto: "Un error se presenta con su descripción, la causa probable, el archivo o recurso afectado, la acción recomendada y el detalle técnico desplegable; la consola sigue teniendo toda la salida, pero nadie tiene que leerla para entender qué pasó. Desde Python: aplicacion.error(…) o errores.desde_excepcion(exc, …); Tareas presenta uno cuando una tarea falla (error=False lo omite). La ventana los muestra uno detrás de otro en DialogoError; TarjetaError pinta el mismo error dentro de una página, como aquí."
+            texto: "Descripción, causa probable, recurso, qué hacer y el detalle técnico desplegable."
             RowLayout {
                 spacing: Kirigami.Units.smallSpacing
                 QQC2.Button { text: "Presentar un error"; icon.name: "dialog-error"; onClicked: ventana.error("No se pudo sincronizar «yachay»", "La rama local y origin han divergido.", "~/Documentos/yachay", "Traiga los cambios (pull), resuelva los conflictos y vuelva a enviar.", "$ git push\nTo github.com:usuario/yachay.git\n ! [rejected]        main -> main (non-fast-forward)\nerror: failed to push some refs") }
@@ -468,7 +468,7 @@ VentanaStudio {
         // 16. Operaciones (3.0)
         Pagina {
             titulo: "Operaciones"
-            texto: "Toda operación declara su estado: lectura, simulación, preparación, escritura, instalación, publicación o eliminación. Las tres últimas piden siempre confirmación, con sus consecuencias redactadas y el botón que dice qué hace; una escritura que sobrescribe la pide con confirmar=True. Un éxito no es una verificación: con verificar=, la tarea comprueba su resultado y lo notifica aparte. Los atajos son los de cada disciplina: la base no impone ninguno (ni F5)."
+            texto: "Cada operación declara su estado. Instalar, publicar y eliminar piden siempre confirmación."
             ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
                 Repeater {
@@ -488,13 +488,13 @@ VentanaStudio {
                     }
                 }
             }
-            QQC2.Label { text: "Escribir verifica bien; instalar termina pero su verificación no pasa (error presentable); publicar falla con «no se pudo resolver el servidor»; eliminar no borra nada (es una muestra)."; color: Kirigami.Theme.disabledTextColor; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            QQC2.Label { text: "En la muestra: escribir verifica, instalar no pasa su verificación, publicar falla y eliminar no borra nada."; color: Diseno.textoTenue; wrapMode: Text.WordWrap; Layout.fillWidth: true }
         }
 
         // 17. VistaComparacion (3.1)
         Pagina {
             titulo: "VistaComparacion"
-            texto: "La diferencia de un archivo lado a lado (Git, Dotfiles y Lliphi tenían cada uno su copia): el archivo y sus cifras, qué es cada lado y sus notas, las filas con números de línea y las líneas cambiadas emparejadas. Cada trozo lleva los botones que el studio pida (accionesTrozo → trozoPedido(clave, trozo)); con «seleccionable», un clic elige una línea (Ctrl o Mayús para varias): preparar líneas sueltas. Las filas: gui_comun.diferencias (analizar o comparar)."
+            texto: "Un archivo lado a lado, con números de línea y las líneas cambiadas emparejadas. Cada trozo lleva los botones que el studio pida."
             VistaComparacion {
                 id: muestraDiferencia
                 Layout.fillWidth: true
@@ -510,7 +510,7 @@ VentanaStudio {
         // 18. EditorTexto (3.1)
         Pagina {
             titulo: "EditorTexto y BarraBuscarReemplazar"
-            texto: "El editor de LaTeX Studio (Quarto lo copió): resaltado de KSyntaxHighlighting claro u oscuro según el tema, números de línea, comentar la selección con el comentario del lenguaje, ir a línea, autocompletado si el studio da la función, Ctrl+clic con su señal. Nunca escribe solo: guardar() lo pide el studio (Ctrl+S) al controlador (gui_comun.editor), que no pisa un cambio hecho fuera. La barra busca y reemplaza con expresiones regulares de Python (Ctrl+Z deshace)."
+            texto: "Resaltado, números de línea, comentar, ir a línea y buscar y reemplazar. Guardar lo pide el studio."
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 18
@@ -546,7 +546,7 @@ VentanaStudio {
         // 19. VistaPdf (3.1)
         Pagina {
             titulo: "VistaPdf"
-            texto: "Un PDF integrado (de LaTeX Studio; Raphi y Quarto lo necesitaban): con QtQuick.Pdf, Qt pinta cada página; sin él, pdftoppm las renderiza por demanda a la resolución del zoom, en hilos y con una caché acotada. Miniaturas, zoom con Ctrl+rueda, ajustar al ancho, recargar conservando la página, abrir con su aplicación. Doble clic: dobleClic(pagina, x, y) en puntos (SyncTeX en LaTeX); marcarRecuadro marca una zona. 3.2, con QtPdf: arrastrar selecciona el texto (Ctrl+C, Ctrl+A, Esc; clic derecho, el menú), los enlaces se siguen (el interno lleva a la página 2; el externo, solo web y correo, lo abre el escritorio) y la lupa busca («cometa»: Intro y Mayús+Intro saltan)."
+            texto: "Miniaturas, zoom con Ctrl+rueda, ajustar al ancho y recargar conservando la página. Sin QtQuick.Pdf pinta pdftoppm."
             QQC2.Label { text: "Motor: " + visor.motor + (visor.motor === "qtpdf" ? " (QtQuick.Pdf: selección, enlaces y búsqueda)" : " (pdftoppm: sin selección, enlaces ni búsqueda)") + (vistaPdfMuestra.textoSeleccionado ? " · seleccionado: «" + vistaPdfMuestra.textoSeleccionado + "»" : ""); color: Kirigami.Theme.disabledTextColor; elide: Text.ElideRight; Layout.fillWidth: true }
             VistaPdf {
                 Layout.fillWidth: true
@@ -562,7 +562,7 @@ VentanaStudio {
         // 20. ListaErrores (3.1)
         Pagina {
             titulo: "ListaErrores"
-            texto: "Errores y avisos como errores presentables, en lista (de LaTeX Studio): título comprensible, archivo y línea, causa probable, qué hacer y el detalle técnico desplegable. Un clic o Intro: elegido(indice), ir a la línea. Arriba, lo que el studio ponga (sus filtros)."
+            texto: "Errores y avisos en lista: título, archivo y línea, causa y qué hacer. Un clic o Intro emiten `elegido(indice)`."
             ListaErrores {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 16
@@ -575,7 +575,7 @@ VentanaStudio {
         // 21. Pasos (3.1)
         Pagina {
             titulo: "Pasos de una escritura y estados"
-            texto: "PasosEscritura: los seis pasos de una escritura (Plan · Afectados · Conflictos · Ejecutar · Verificar · Informe), que Filesystem y Lliphi dibujaban igual; gui_comun.pasos da el plan, las cuentas, la verificación y el informe en Markdown. LineaPasos: los pasos de un proceso que ocurre fuera (la puerta de escritura de Biblioteca, las fases de Huella) con su estado. EtiquetaNivel: el nivel semántico en una etiqueta."
+            texto: "PasosEscritura: los seis pasos de una escritura. LineaPasos: los pasos de un proceso que ocurre fuera."
             property int pasoActual: 2
             id: paginaPasos
             PasosEscritura {
@@ -604,7 +604,7 @@ VentanaStudio {
         // 22. GraficoXY (3.1)
         Pagina {
             titulo: "GraficoXY y PaletaCategorica"
-            texto: "El gráfico de Simuladores Studio, dibujado con Canvas: cada línea con su propio x (sin remuestrear), barras, puntos, equilibrio con guías, líneas de referencia, la base punteada debajo, el valor bajo el cursor y la marca de un resultado sin verificar. Los colores son roles con significado (azul, rojo, verde…: gui_comun.paleta) que PaletaCategorica pinta con el tema; para categorías sin significado, el acento girado en séptimos."
+            texto: "Dibujado con Canvas: cada línea con su propio x, barras, puntos, equilibrio, referencias y el valor bajo el cursor."
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 16
@@ -640,7 +640,7 @@ VentanaStudio {
         Pagina {
             id: paginaOpciones
             titulo: "Opciones y barra flotante"
-            texto: "OpcionColor: una opción en píldora con su punto de color (un dato), que se tiñe al pasar el ratón, va rellena cuando es la elegida y lleva un borde doble con el foco del teclado; la ayuda dice su atajo. GrupoOpciones: el pozo tenue que las agrupa. BarraFlotante: el contenedor con radio, borde y sombra del tema que flota sobre el contenido (la barra de la selección de Ñawinchay). Aquí los colores son los semánticos del tema; en un studio llegan del modelo."
+            texto: "OpcionColor, GrupoOpciones, SelectorSegmentado y BarraFlotante."
             property string elegida: "positivo"
             Item {
                 Layout.fillWidth: true
@@ -685,21 +685,23 @@ VentanaStudio {
         Pagina {
             id: paginaIndicadores
             titulo: "Indicadores y medidas"
-            texto: "Las cifras de una página van en una tira (TiraIndicadores), no en tarjetas: texto alineado, separado por una línea fina, con su variación en el color de su nivel y su tendencia (TrazoTendencia). Una cifra interactiva lleva a donde se explica. BarraMedida dice cuánto de un todo en una celda o junto a un texto y cambia sola de nivel al pasar sus umbrales; AnilloProgreso, una sola proporción por vista. Lo que se acaba de hacer y se puede deshacer se dice en la barra de estado, con su botón."
+            texto: "TiraIndicadores para las cifras de una página; BarraMedida y AnilloProgreso para cuánto de un todo."
             property string ultima: ""
             TiraIndicadores {
                 Layout.fillWidth: true
                 indicadores: [
                     { clave: "libros", valor: "1 284", rotulo: "Libros en la biblioteca", detalle: "+12 este mes", nivel: "positivo", tendencia: [3, 4, 4, 6, 5, 8, 9], interactiva: true, ayuda: "Ver los libros añadidos este mes" },
                     { clave: "fichas", valor: "97", rotulo: "Fichas por verificar", detalle: "−8 desde el lunes", nivel: "positivo", tendencia: [14, 13, 13, 11, 9, 8, 6], interactiva: true },
-                    { clave: "conflictos", valor: "3", rotulo: "Conflictos de sincronización", detalle: "2 nuevos hoy", nivel: "negativo", tendencia: [0, 0, 1, 1, 1, 3], interactiva: true },
+                    { clave: "conflictos", valor: "3", rotulo: "Conflictos de sincronización", detalle: "2 nuevos hoy", nivel: "negativo", tendencia: [0, 0, 1, 1, 1, 3], interactiva: true,
+                      alternable: true, elegida: paginaIndicadores.ultima === "conflictos" },
                     { clave: "lectura", valor: "6 h 40 min", rotulo: "Lectura esta semana", detalle: "igual que la anterior" }
                 ]
                 onPulsado: clave => paginaIndicadores.ultima = clave
             }
             QQC2.Label {
-                text: paginaIndicadores.ultima === "" ? "Pulsa una cifra (o llega a ella con Tab y pulsa Intro)." : "Elegida: " + paginaIndicadores.ultima
-                color: Kirigami.Theme.disabledTextColor
+                visible: paginaIndicadores.ultima !== ""
+                text: "Elegida: " + paginaIndicadores.ultima
+                color: Diseno.textoTenue
                 font: Kirigami.Theme.smallFont
             }
             Kirigami.Separator { Layout.fillWidth: true }
@@ -707,14 +709,27 @@ VentanaStudio {
                 Layout.fillWidth: true
                 spacing: Diseno.seccion
                 AnilloProgreso { valor: 0.62; rotulo: "leído" }
-                AnilloProgreso { valor: 0.91; aviso: 0.8; critico: 0.9; texto: "22 GB"; rotulo: "libres" }
-                Kirigami.FormLayout {
-                    Layout.fillWidth: true
-                    BarraMedida { Kirigami.FormData.label: "Documentos:"; valor: 0.34; texto: "82 GB"; descripcion: "Documentos" }
-                    BarraMedida { Kirigami.FormData.label: "Cachés:"; valor: 0.84; aviso: 0.8; critico: 0.9; texto: "84 %"; descripcion: "Cachés" }
-                    BarraMedida { Kirigami.FormData.label: "Disco:"; valor: 0.91; aviso: 0.8; critico: 0.9; texto: "91 %"; descripcion: "Disco" }
-                    BarraMedida { Kirigami.FormData.label: "Copia al SSD:"; valor: 1; nivel: "positivo"; texto: "al día"; descripcion: "Copia" }
-                }
+                AnilloProgreso { valor: 0.91; aviso: 0.8; critico: 0.9; marca: 0.8; texto: "22 GB"; rotulo: "libres" }
+            }
+            GridLayout {
+                columns: 2
+                columnSpacing: Diseno.holgado
+                rowSpacing: Diseno.ajustado
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+                EtiquetaCampo { text: "Documentos" }
+                BarraMedida { valor: 0.34; texto: "82 GB"; descripcion: "Documentos"; anchoTexto: Kirigami.Units.gridUnit * 4; Layout.fillWidth: true }
+                EtiquetaCampo { text: "Cachés" }
+                BarraMedida { valor: 0.84; aviso: 0.8; critico: 0.9; texto: "84 %"; descripcion: "Cachés"; anchoTexto: Kirigami.Units.gridUnit * 4; Layout.fillWidth: true }
+                EtiquetaCampo { text: "Disco" }
+                BarraMedida { valor: 0.91; aviso: 0.8; critico: 0.9; texto: "91 %"; descripcion: "Disco"; anchoTexto: Kirigami.Units.gridUnit * 4; Layout.fillWidth: true }
+                EtiquetaCampo { text: "Copia al SSD" }
+                BarraMedida { valor: 1; nivel: "positivo"; texto: "al día"; descripcion: "Copia"; anchoTexto: Kirigami.Units.gridUnit * 4; Layout.fillWidth: true }
+                // 4.7: el umbral dibujado y un color propio de un dato, que gana al nivel
+                EtiquetaCampo { text: "Papelera" }
+                BarraMedida { valor: 0.46; marca: 0.7; texto: "46 %"; descripcion: "Papelera"; anchoTexto: Kirigami.Units.gridUnit * 4; Layout.fillWidth: true }
+                EtiquetaCampo { text: "Videos" }
+                BarraMedida { valor: 0.58; color: Kirigami.Theme.linkColor; texto: "140 GB"; descripcion: "Videos"; anchoTexto: Kirigami.Units.gridUnit * 4; Layout.fillWidth: true }
             }
             Kirigami.Separator { Layout.fillWidth: true }
             RowLayout {
@@ -724,7 +739,6 @@ VentanaStudio {
                     icon.name: "edit-delete"
                     onClicked: ventana.mensajes.mostrarPista("3 archivos a la papelera", { texto: "Deshacer", icono: "edit-undo", ejecutar: () => ventana.mensajes.mostrarPista("Devueltos a su carpeta") })
                 }
-                QQC2.Label { text: "La pista y su botón «Deshacer» aparecen en la barra de estado."; color: Kirigami.Theme.disabledTextColor; font: Kirigami.Theme.smallFont }
             }
             Kirigami.FormLayout {
                 QQC2.Label { Kirigami.FormData.label: "Espacio:"; text: "fino " + Diseno.fino + " · ajustado " + Diseno.ajustado + " · separación " + Diseno.separacion + " · holgado " + Diseno.holgado + " · sección " + Diseno.seccion }
@@ -733,9 +747,74 @@ VentanaStudio {
                 QQC2.Label { Kirigami.FormData.label: "Forma:"; text: "radio " + Diseno.radio + " · ancho de lectura " + Diseno.anchoLectura + " px" }
             }
         }
+        // 25. Rutas, datos y estados (4.7)
+        Pagina {
+            id: paginaRutas
+            titulo: "Rutas, datos y estados"
+            texto: "EtiquetaRuta, MenuDeRuta, DatoCampo, IconoTenido y el selector solo con iconos."
+            property string vista: "lista"
+            readonly property string ruta: "/usr/share/doc/proyectos/tesis/capitulos/introduccion.tex"
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Diseno.separacion
+                EtiquetaRuta {
+                    ruta: paginaRutas.ruta
+                    prefijo: "en "
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 16
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: menuDeRuta.abrirEn(paginaRutas.ruta, false) }
+                }
+                QQC2.ToolButton {
+                    icon.name: "overflow-menu"
+                    text: "Órdenes de la ruta"
+                    display: QQC2.AbstractButton.IconOnly
+                    Accessible.name: text
+                    QQC2.ToolTip.text: text
+                    QQC2.ToolTip.visible: hovered
+                    onClicked: menuDeRuta.abrirEn(paginaRutas.ruta, false)
+                }
+                MenuDeRuta { id: menuDeRuta; onCopiada: ventana.mensajes.mostrarPista("Ruta copiada") }
+            }
+            Kirigami.Separator { Layout.fillWidth: true }
+            ColumnLayout {
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+                spacing: Diseno.ajustado
+                DatoCampo { rotulo: "Editorial"; valor: "Fondo de Cultura Económica" }
+                DatoCampo { rotulo: "Año"; vacio: "—" }
+                DatoCampo { rotulo: "Estado"; EtiquetaNivel { text: "verificada"; nivel: "positivo"; icono: "dialog-ok" } }
+                DatoCampo { rotulo: "Última copia"; valor: "lun 8 dic, 05:00 · hace 3 h" }
+            }
+            Kirigami.Separator { Layout.fillWidth: true }
+            RowLayout {
+                spacing: Diseno.holgado
+                SelectorSegmentado {
+                    soloIconos: true
+                    actual: paginaRutas.vista
+                    opciones: [
+                        { clave: "lista", icono: "view-list-details-symbolic", descripcion: "Ver como lista" },
+                        { clave: "iconos", icono: "view-list-icons-symbolic", descripcion: "Ver como iconos" },
+                        { clave: "arbol", icono: "view-list-tree-symbolic", descripcion: "Ver como árbol" }
+                    ]
+                    onElegida: clave => paginaRutas.vista = clave
+                }
+                Repeater {
+                    model: [ { n: "positivo", i: "dialog-ok" }, { n: "neutro", i: "dialog-warning" }, { n: "negativo", i: "dialog-error" }, { n: "activo", i: "folder" } ]
+                    delegate: IconoTenido {
+                        required property var modelData
+                        source: modelData.i
+                        color: Diseno.colorNivel(modelData.n)
+                        implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                        implicitHeight: Kirigami.Units.iconSizes.smallMedium
+                        Accessible.name: "Icono de nivel " + modelData.n
+                    }
+                }
+                QQC2.Label { text: "textoTenue"; color: Diseno.textoTenue }
+                BotonPrincipal { text: "Aplicar" }
+            }
+        }
         Pagina {
             titulo: "Tema y unidades"
-            texto: "Cero colores propios: todo sale de Kirigami.Theme (el esquema del usuario) y Kirigami.Units."
+            texto: "Todo sale de Kirigami.Theme y Kirigami.Units."
             Flow {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.largeSpacing
