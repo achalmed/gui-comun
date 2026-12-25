@@ -27,6 +27,8 @@ MEDIDA_COLORES = """
     r.seleccion = hex(EstiloSeleccion.acento(Kirigami.Theme.highlightColor)); r.estiloActivo = EstiloSeleccion.activo
     r.boton = hex(principal.relleno); r.botonTinta = hex(principal.tinta)
     r.contrasteBoton = Diseno.contraste(principal.tinta, principal.relleno)
+    r.tintaSobreGris = hex(EstiloSeleccion.sobreAcento(Kirigami.Theme.highlightColor, "#ffffff", "#656565"))
+    r.fondoMarco = hex(marco.fondo)
 """
 
 
@@ -50,6 +52,8 @@ def test_texto_tenue_y_acento_seguro(nombre, colores, tmp_path):
     else:
         assert r["acento"] == r["acentoTema"] == r["activo"] == r["seleccion"] == r["boton"]
     assert r["contrasteBoton"] >= 4.5 or not rojo
+    if rojo:      # 4.7.1: el fondo de la ventana, no el gris del botón
+        assert r["tintaSobreGris"] == r["fondoMarco"] != "#656565"
 
 
 @requiere_kirigami

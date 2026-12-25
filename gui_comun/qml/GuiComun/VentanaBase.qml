@@ -149,6 +149,7 @@ Kirigami.AbstractApplicationWindow {
     function existe(nombre) { return acciones ? acciones.existe(nombre) : false }
 
     Binding { target: EstiloSeleccion; property: "negativo"; value: ventana.acentoSeguro ? Kirigami.Theme.negativeTextColor : "transparent" }
+    Binding { target: EstiloSeleccion; property: "fondoVentana"; value: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 1) }
     Binding { target: EstiloSeleccion; property: "neutro"; value: Kirigami.Theme.textColor }
     Binding { target: Diseno; property: "evitarConfusion"; value: ventana.acentoSeguro }
 

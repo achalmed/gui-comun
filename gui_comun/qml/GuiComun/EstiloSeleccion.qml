@@ -23,6 +23,7 @@ QtObject {
     // 4.7: el color de los errores y el del texto del tema; los fija VentanaBase (`acentoSeguro`)
     property color negativo: "transparent"
     property color neutro: "transparent"
+    property color fondoVentana: "transparent"          // 4.7.1
     readonly property bool activo: negativo.a > 0 && neutro.a > 0
     function distanciaTono(a, b) { return Colores.distanciaTono(a, b) }
     function seConfunden(a, b) { return Colores.seConfunden(a, b) }
@@ -30,8 +31,9 @@ QtObject {
     // el acento que se puede usar para marcar lo elegido o rellenar un botón: el del tema, o el del texto si aquel
     // se confunde con el de los errores
     function acento(tono) { return confuso(tono) ? neutro : tono }
-    // el color de lo escrito sobre ese acento: `sobre` (el del tema) o `fondo` si el acento pasó a ser el del texto
-    function sobreAcento(tono, sobre, fondo) { return confuso(tono) ? fondo : sobre }
+    // el color de lo escrito sobre ese acento: `sobre` (el del tema) o, si el acento pasó a ser el del texto, el fondo
+    // de la ventana (4.7.1; dentro de un botón, `fondo` es el del botón: un gris que parecía apagado)
+    function sobreAcento(tono, sobre, fondo) { return confuso(tono) ? (fondoVentana.a > 0 ? fondoVentana : fondo) : sobre }
 
     readonly property var esquemas: typeof aplicacionStudio !== "undefined" && aplicacionStudio
                                     ? (aplicacionStudio.esquemas ?? null) : null

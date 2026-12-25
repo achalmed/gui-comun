@@ -10,6 +10,13 @@ La versión vive en `gui_comun/__init__.py` y en `pyproject.toml`. Las secciones
 
 ## [Unreleased]
 
+## [4.7.1] - 2026-12-25
+
+### Fixed
+
+- `BotonPrincipal`: con un acento que se confunde con el de los errores, la letra tomaba el fondo del botón, un gris que lo
+  hacía parecer desactivado. Ahora toma el de la ventana (`EstiloSeleccion.fondoVentana`, que fija `VentanaBase`).
+
 ## [4.7.0] - 2026-12-24
 
 Lo que los studios pidieron al adoptar 4.6 (tabla «Para promover a gui-comun» de la jornada de modernización). Los
